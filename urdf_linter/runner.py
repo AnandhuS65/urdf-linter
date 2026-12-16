@@ -1,0 +1,34 @@
+"""Runs all checks on one file and collects the results in a FileReport."""
+
+# Loading functions and their error types
+from urdf_linter.loader import LoadError, NotARobot, load_robot
+# Result classes and severity constants
+from urdf_linter.results import ERROR, INFO, CheckResult, FileReport, Finding
+# The structure checks (tree, names)
+from urdf_linter.check_structure import run_structure_checks
+
+
+def lint_file(path):
+    """Load one file, run every check and return a FileReport."""
+    # Empty report for this file
+    report = FileReport(path=path)
+    # The "load" check tells the user whether the file could be read at all
+    load_check = CheckResult("load", "File can be loaded")
+    report.checks.append(load_check)
+    # Try to load the file
+    try:
+        model = load_robot(path)
+    except NotARobot as error:
+        # A xacro macro library is fine, there is just nothing to check
+        load_check.findings.append(Finding(INFO, "", f"skipped: {error}"))
+        return report
+    except LoadError as error:
+        # The file is broken, no other check can run
+        load_check.findings.append(Finding(ERROR, "", str(error)))
+        return report
+    # Remember the robot name for the report
+    report.robot_name = model.robot.name or ""
+    # Run the structure checks first, all other checks need a valid tree
+    report.checks.extend(run_structure_checks(model))
+    # Hand the finished report back
+    return report

@@ -1,0 +1,115 @@
+<?xml version="1.0"?>
+<!--
+  A small, healthy 3-joint robot arm.  Every check of the linter passes on it.
+  All inertia values are calculated from the shape and mass of each link:
+    box      : I = m/12 * (side_a^2 + side_b^2)
+    cylinder : Ixx = Iyy = m/12 * (3 r^2 + h^2),  Izz = m/2 * r^2
+-->
+<robot name="good_arm">
+
+  <!-- Base: box 0.2 x 0.2 x 0.1 m, 5 kg -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <mass value="5.0"/>
+      <inertia ixx="0.0208333" ixy="0" ixz="0" iyy="0.0208333" iyz="0" izz="0.0333333"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry><box size="0.2 0.2 0.1"/></geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry><box size="0.2 0.2 0.1"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Joint 1: turns the arm around the vertical (z) axis -->
+  <joint name="joint1" type="revolute">
+    <parent link="base_link"/>
+    <child link="link1"/>
+    <origin xyz="0 0 0.1" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14" upper="3.14" effort="50" velocity="2.0"/>
+  </joint>
+
+  <!-- Link 1: cylinder radius 0.05 m, height 0.3 m, 2 kg -->
+  <link name="link1">
+    <inertial>
+      <origin xyz="0 0 0.15" rpy="0 0 0"/>
+      <mass value="2.0"/>
+      <inertia ixx="0.01625" ixy="0" ixz="0" iyy="0.01625" iyz="0" izz="0.0025"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.15" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.05" length="0.3"/></geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.15" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.05" length="0.3"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Joint 2: shoulder, tilts around the y axis -->
+  <joint name="joint2" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="0 0 0.3" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.57" upper="1.57" effort="50" velocity="2.0"/>
+  </joint>
+
+  <!-- Link 2: box 0.06 x 0.06 x 0.4 m, 1.5 kg -->
+  <link name="link2">
+    <inertial>
+      <origin xyz="0 0 0.2" rpy="0 0 0"/>
+      <mass value="1.5"/>
+      <inertia ixx="0.02045" ixy="0" ixz="0" iyy="0.02045" iyz="0" izz="0.0009"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.2" rpy="0 0 0"/>
+      <geometry><box size="0.06 0.06 0.4"/></geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.2" rpy="0 0 0"/>
+      <geometry><box size="0.06 0.06 0.4"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Joint 3: elbow, tilts around the y axis -->
+  <joint name="joint3" type="revolute">
+    <parent link="link2"/>
+    <child link="link3"/>
+    <origin xyz="0 0 0.4" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.0" upper="2.0" effort="30" velocity="2.0"/>
+  </joint>
+
+  <!-- Link 3: box 0.05 x 0.05 x 0.3 m, 1 kg -->
+  <link name="link3">
+    <inertial>
+      <origin xyz="0 0 0.15" rpy="0 0 0"/>
+      <mass value="1.0"/>
+      <inertia ixx="0.0077083" ixy="0" ixz="0" iyy="0.0077083" iyz="0" izz="0.00041667"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.15" rpy="0 0 0"/>
+      <geometry><box size="0.05 0.05 0.3"/></geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.15" rpy="0 0 0"/>
+      <geometry><box size="0.05 0.05 0.3"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Fixed joint to the tool frame at the tip of link 3 -->
+  <joint name="tool_joint" type="fixed">
+    <parent link="link3"/>
+    <child link="tool0"/>
+    <origin xyz="0 0 0.3" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Tool frame: an empty link that only marks a position -->
+  <link name="tool0"/>
+
+</robot>

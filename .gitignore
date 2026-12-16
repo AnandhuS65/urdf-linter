@@ -1,0 +1,11 @@
+# Python cache folders and compiled files
+__pycache__/
+*.pyc
+# pytest cache
+.pytest_cache/
+# Packaging leftovers from "pip install -e ."
+*.egg-info/
+build/
+dist/
+# Reports written by the linter (SVG pictures + markdown tables)
+urdf_lint_reports/

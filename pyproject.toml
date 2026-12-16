@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# Packaging information for the URDF / Xacro sanity linter.
+# "pip install -e ." reads this file and creates the "urdf-lint" command.
+# ---------------------------------------------------------------------------
+
+[build-system]
+# setuptools is the tool that actually builds / installs the package
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "urdf-linter"
+version = "0.1.0"
+description = "Sanity linter for URDF / Xacro robot description files"
+readme = "README.md"
+requires-python = ">=3.10"
+# Libraries the linter imports at runtime
+dependencies = [
+    "numpy<2",        # maths (matrices, eigenvalues)
+    "yourdfpy",       # URDF parser
+    "trimesh",        # mesh loading, watertight test, convex hulls
+    "scipy",          # needed by trimesh for convex hulls
+    "manifold3d",     # needed by trimesh for mesh-mesh intersection
+    "matplotlib",     # draws the SVG cross-section picture
+    "xacro",          # turns .xacro files into plain URDF
+]
+
+[project.optional-dependencies]
+# Extra tools only needed by developers: pip install -e ".[dev]"
+dev = ["pytest"]
+
+[project.scripts]
+# Creates the terminal command "urdf-lint" that calls main() in cli.py
+urdf-lint = "urdf_linter.cli:main"
+
+[tool.setuptools]
+# The only Python package in this repository
+packages = ["urdf_linter"]
+
+[tool.pytest.ini_options]
+# Let the tests "import urdf_linter" without installing the package first
+pythonpath = ["."]
+# Folder that holds the tests
+testpaths = ["tests"]
