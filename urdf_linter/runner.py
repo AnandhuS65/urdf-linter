@@ -8,6 +8,10 @@ from urdf_linter.results import ERROR, INFO, CheckResult, FileReport, Finding
 from urdf_linter.check_structure import run_structure_checks
 # The mass and inertia checks
 from urdf_linter.check_inertia import run_inertia_checks
+# The joint axis and joint limit checks
+from urdf_linter.check_joints import run_joint_checks
+# The collision shape and mesh file checks
+from urdf_linter.check_geometry import run_geometry_checks
 
 
 def lint_file(path):
@@ -34,5 +38,9 @@ def lint_file(path):
     report.checks.extend(run_structure_checks(model))
     # Mass and inertia checks work link by link, they always run
     report.checks.extend(run_inertia_checks(model))
+    # Joint axes and limits
+    report.checks.extend(run_joint_checks(model))
+    # Collision shapes and mesh files
+    report.checks.extend(run_geometry_checks(model))
     # Hand the finished report back
     return report
