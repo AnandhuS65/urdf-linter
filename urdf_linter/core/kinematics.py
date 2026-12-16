@@ -13,6 +13,9 @@ import math
 # numpy for all matrix maths
 import numpy as np
 
+# Usual names of the tool frame, most preferred first
+PREFERRED_TIP_NAMES = ("tool0", "tcp", "flange", "ee_link")
+
 # Joint types that can move
 MOVABLE_TYPES = ("revolute", "continuous", "prismatic")
 
@@ -194,14 +197,25 @@ class Kinematics:
         return chain[::-1]
 
     def main_tip(self):
-        """Return the leaf link with the most movable joints above it.
+        """Return the leaf link that is most likely the tool of the robot.
 
-        This is normally the tool / end effector of the robot.
+        Rule 1: the leaf with the most movable joints above it.
+        Rule 2: when several leaves tie, prefer the usual tool frame names
+                (ROS-Industrial robots call it "tool0").
         """
         # Leaf links are links without child joints
         leaves = [name for name in self.model.link_names() if not self.model.child_joints(name)]
-        # max() with a key picks the leaf with the longest chain
-        return max(leaves, key=lambda name: len(self.chain_to(name)))
+        # Longest chain length among all leaves
+        longest = max(len(self.chain_to(name)) for name in leaves)
+        # Keep only the leaves with that chain length
+        candidates = [name for name in leaves if len(self.chain_to(name)) == longest]
+        # Look for a well-known tool frame name among them
+        for preferred in PREFERRED_TIP_NAMES:
+            for name in candidates:
+                if name == preferred or name.endswith("_" + preferred):
+                    return name
+        # No well-known name: take the first candidate
+        return candidates[0]
 
     # -----------------------------------------------------------------------
     # Jacobian and inverse kinematics

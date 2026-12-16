@@ -10,9 +10,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "urdf-linter"
-version = "0.1.0"
+version = "1.0.0"
 description = "Sanity linter for URDF / Xacro robot description files"
 readme = "README.md"
+# The licence (MIT) is in the LICENSE file
 requires-python = ">=3.10"
 # Libraries the linter imports at runtime
 dependencies = [
@@ -28,17 +29,33 @@ dependencies = [
 [project.optional-dependencies]
 # Extra tools only needed by developers: pip install -e ".[dev]"
 dev = ["pytest"]
+# MuJoCo for the live test and the MJCF export: pip install -e ".[sim]"
+# (Gazebo is not a Python package, it is installed with ROS)
+sim = ["mujoco"]
 
 [project.scripts]
 # Creates the terminal command "urdf-lint" that calls main() in cli.py
 urdf-lint = "urdf_linter.cli:main"
 
 [tool.setuptools]
-# The only Python package in this repository
-packages = ["urdf_linter"]
+# The Python package of this repository and its sub-packages
+packages = [
+    "urdf_linter",
+    "urdf_linter.core",
+    "urdf_linter.checks",
+    "urdf_linter.targets",
+    "urdf_linter.reports",
+    "urdf_linter.webapp",
+]
+
+[tool.setuptools.package-data]
+# The page files of the dashboard are data, not Python code
+"urdf_linter.webapp" = ["static/*", "static/vendor/*"]
 
 [tool.pytest.ini_options]
 # Let the tests "import urdf_linter" without installing the package first
 pythonpath = ["."]
 # Folder that holds the tests
 testpaths = ["tests"]
+# Tests marked "robots" need the files from scripts/fetch_robots.py
+markers = ["robots: needs the real robot files in third_party/"]

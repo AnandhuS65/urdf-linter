@@ -11,7 +11,7 @@ import math
 import numpy as np
 
 # Severity constants and result classes
-from urdf_linter.results import ERROR, WARN, CheckResult, Finding
+from urdf_linter.core.results import ERROR, WARN, CheckResult, Finding
 
 # Joint types that use the <axis> tag
 AXIS_JOINT_TYPES = ("revolute", "continuous", "prismatic")

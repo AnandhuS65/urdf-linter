@@ -3,8 +3,8 @@
 # Shared test helpers
 from helpers import BROKEN_ARM, GOOD_ARM, XACRO_ARM, messages, model_from
 # The functions under test
-from urdf_linter import check_inertia as ci
-from urdf_linter.loader import load_robot
+from urdf_linter.checks import inertia as ci
+from urdf_linter.core.loader import load_robot
 
 
 def link_xml(mass="1.0", inertia='ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"',
@@ -108,3 +108,27 @@ def test_broken_arm_is_caught():
     assert results["inertia.positive_definite"].status() == "FAIL"
     assert results["inertia.plausible"].status() == "WARN"
     assert results["inertia.mass_ratio"].status() == "WARN"
+
+
+def test_all_zero_inertial_on_fixed_frame_only_warns():
+    # A frame link with mass 0 and inertia 0 on a fixed joint is harmless
+    zero = 'ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"'
+    model = model_from(
+        link_xml()
+        + f'<link name="frame"><inertial><mass value="0"/><inertia {zero}/></inertial></link>'
+        '<joint name="j" type="fixed"><parent link="a"/><child link="frame"/></joint>'
+    )
+    # One warning from the mass check, nothing from the validity check
+    assert ci.check_mass(model).status() == "WARN"
+    assert ci.check_positive_definite(model).status() == "PASS"
+
+
+def test_all_zero_inertial_on_moving_link_is_still_an_error():
+    # The same zeros on a link that moves are a real problem
+    zero = 'ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"'
+    model = model_from(
+        link_xml()
+        + f'<link name="b"><inertial><mass value="0"/><inertia {zero}/></inertial></link>'
+        '<joint name="j" type="continuous"><parent link="a"/><child link="b"/></joint>'
+    )
+    assert ci.check_mass(model).status() == "FAIL"

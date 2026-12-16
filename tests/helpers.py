@@ -4,7 +4,7 @@
 import os
 
 # Loader function that parses URDF text
-from urdf_linter.loader import load_robot_from_text
+from urdf_linter.core.loader import load_robot_from_text
 
 # Folder that holds the example robots (one level above the tests folder)
 EXAMPLES = os.path.join(os.path.dirname(__file__), "..", "examples")
@@ -28,3 +28,22 @@ def severities(result):
 def messages(result):
     """Return all messages of a CheckResult joined into one string."""
     return " | ".join(f"{f.subject}: {f.message}" for f in result.findings)
+
+
+# Folder with the real robots downloaded by scripts/fetch_robots.py
+THIRD_PARTY = os.path.join(os.path.dirname(__file__), "..", "third_party")
+# Name -> URDF path of every real robot used in the tests
+REAL_ROBOTS = {
+    "ur3e": os.path.join(THIRD_PARTY, "robots", "ur3e.urdf"),
+    "ur5e": os.path.join(THIRD_PARTY, "robots", "ur5e.urdf"),
+    "ur10e": os.path.join(THIRD_PARTY, "robots", "ur10e.urdf"),
+    "fanuc_m710ic": os.path.join(THIRD_PARTY, "fanuc_m710ic_description", "urdf", "m710ic70.urdf"),
+    "iiwa7": os.path.join(
+        THIRD_PARTY, "differentiable-robot-model", "diff_robot_data", "kuka_iiwa", "urdf", "iiwa7.urdf"
+    ),
+}
+
+
+def real_robots_available():
+    """True when every real robot file has been downloaded."""
+    return all(os.path.isfile(path) for path in REAL_ROBOTS.values())

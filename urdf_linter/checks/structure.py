@@ -9,7 +9,7 @@ robot (often with a confusing message) when this is not the case.
 from collections import Counter
 
 # Severity constants and result classes
-from urdf_linter.results import ERROR, WARN, CheckResult, Finding
+from urdf_linter.core.results import ERROR, WARN, CheckResult, Finding
 
 
 def check_names(model):

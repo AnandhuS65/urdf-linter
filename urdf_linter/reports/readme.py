@@ -2,7 +2,7 @@
 
 The CI workflow runs this after every push to the main branch:
 
-    python -m urdf_linter.update_readme README.md docs/reports/report.json \
+    python -m urdf_linter.reports.readme README.md docs/reports/report.json \
         --junit build/junit.xml
 
 Only the text between the two marker comments is replaced, the rest of the
@@ -21,7 +21,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 # Same icons as in the Markdown report
-from urdf_linter.report_markdown import STATUS_ICONS
+from urdf_linter.reports.markdown import STATUS_ICONS
 
 # The two marker comments in README.md (invisible when the README is shown)
 START_MARKER = "<!-- METRICS:START -->"
@@ -61,8 +61,8 @@ def build_section(entries, picture_dir, tests=None):
         lines += [f"**Unit tests:** {icon} {passed} of {total} passing", ""]
     # Table header and separator line
     lines += [
-        "| Robot file | Result | Errors | Warnings | Mass (kg) | Max reach (m) | IK success |",
-        "|---|---|---|---|---|---|---|",
+        "| Robot file | Result | MuJoCo | Gazebo | Errors | Warnings | Mass (kg) | Max reach (m) | IK success |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     # One table row per robot file
     for entry in entries:
@@ -70,8 +70,15 @@ def build_section(entries, picture_dir, tests=None):
         mass = entry.get("total_mass")
         reach = entry.get("reach")
         ik = entry.get("ik_success_rate")
+        # Result per simulator ("-" when it was not checked)
+        targets = entry.get("targets") or {}
+        cells = []
+        for target in ("mujoco", "gazebo"):
+            status = targets.get(target)
+            cells.append("-" if status is None else f"{STATUS_ICONS[status]} {status}")
         lines.append(
             f"| `{entry['path']}` | {STATUS_ICONS[entry['status']]} {entry['status']} "
+            f"| {cells[0]} | {cells[1]} "
             f"| {entry['errors']} | {entry['warnings']} "
             f"| {'-' if mass is None else format(mass, '.2f')} "
             f"| {'-' if not reach else format(reach['max_reach'], '.2f')} "
@@ -133,6 +140,6 @@ def main(argv=None):
     return 0
 
 
-# Run main() when started with "python -m urdf_linter.update_readme"
+# Run main() when started with "python -m urdf_linter.reports.readme"
 if __name__ == "__main__":
     sys.exit(main())

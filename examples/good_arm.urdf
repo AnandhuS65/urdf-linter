@@ -7,6 +7,15 @@
 -->
 <robot name="good_arm">
 
+  <!-- The ground.  A root link called "world" plus a fixed joint bolts the
+       robot down in Gazebo.  MuJoCo fixes the root link anyway, so with these
+       four lines the arm behaves the same in both simulators. -->
+  <link name="world"/>
+  <joint name="world_joint" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+  </joint>
+
   <!-- Base: box 0.2 x 0.2 x 0.1 m, 5 kg -->
   <link name="base_link">
     <inertial>

@@ -4,7 +4,7 @@
 import json
 
 # Severity constants
-from urdf_linter.results import ERROR, WARN
+from urdf_linter.core.results import ERROR, WARN
 
 # Icon shown next to every status word (the word itself is always printed
 # too, so the meaning never depends on the icon or its colour alone)
@@ -69,12 +69,34 @@ def format_markdown(report, strict=False, image=None):
     return "\n".join(lines)
 
 
+def target_status(report, target):
+    """Return the worst status of the checks of one simulator.
+
+    target is "mujoco" or "gazebo".  Returns None when that simulator was
+    not asked for, so the tables can show a dash.
+    """
+    # Statuses of all checks whose id starts with "mujoco." / "gazebo."
+    statuses = [check.status() for check in report.checks if check.check_id.startswith(target + ".")]
+    if not statuses:
+        return None
+    # The worst one counts; only skipped checks give SKIP
+    for status in ("FAIL", "WARN", "PASS"):
+        if status in statuses:
+            return status
+    return "SKIP"
+
+
+def status_cell(status):
+    """Return a table cell for a status: icon and word, or a dash."""
+    return "-" if status is None else f"{STATUS_ICONS[status]} {status}"
+
+
 def format_summary_table(reports, strict=False):
     """Return one Markdown table with one row per file (for the README)."""
     # Table header and separator line
     lines = [
-        "| File | Result | Errors | Warnings | Mass (kg) | Max reach (m) | IK success |",
-        "|---|---|---|---|---|---|---|",
+        "| File | Result | MuJoCo | Gazebo | Errors | Warnings | Mass (kg) | Max reach (m) | IK success |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     # One row per file
     for report in reports:
@@ -90,7 +112,9 @@ def format_summary_table(reports, strict=False):
         mass_text = f"{mass:.2f}" if mass is not None else "-"
         # Glue the row together
         lines.append(
-            f"| `{report.path}` | {STATUS_ICONS[status]} {status} | {report.count(ERROR)} "
+            f"| `{report.path}` | {STATUS_ICONS[status]} {status} "
+            f"| {status_cell(target_status(report, 'mujoco'))} "
+            f"| {status_cell(target_status(report, 'gazebo'))} | {report.count(ERROR)} "
             f"| {report.count(WARN)} | {mass_text} | {reach_text} | {ik_text} |"
         )
     # Join the lines into one string
@@ -111,6 +135,8 @@ def report_to_dict(report, strict=False):
         "path": report.path,
         "robot": report.robot_name,
         "status": file_status(report, strict),
+        # Worst status per simulator (None when it was not asked for)
+        "targets": {target: target_status(report, target) for target in ("mujoco", "gazebo")},
         "errors": report.count(ERROR),
         "warnings": report.count(WARN),
         "total_mass": report.extras.get("total_mass"),

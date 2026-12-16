@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!-- The dashboard of urdf-lint.  One page, no build step. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>urdf-lint · MuJoCo and Gazebo import check</title>
+  <!-- The server writes the secret token here; the script sends it back with every request -->
+  <meta name="lint-token" content="__TOKEN__">
+  <!-- An empty icon, so the browser does not ask the server for favicon.ico -->
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+  <!-- Tells the browser where "three" is when a script imports it -->
+  <script type="importmap">
+    { "imports": { "three": "/static/vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <!-- ===== Title bar ===== -->
+  <header class="topbar">
+    <div>
+      <h1>urdf-lint</h1>
+      <p class="tagline">What will MuJoCo and Gazebo really do with your robot arm?</p>
+    </div>
+    <span class="version">v__VERSION__ · runs on this computer only</span>
+  </header>
+
+  <main>
+    <!-- ===== Input: drop zone, path, simulators ===== -->
+    <section class="card" id="input-card" aria-label="Choose a robot">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button"
+           aria-label="Drop a URDF or xacro file, a robot folder or a zip here, or press Enter to choose files">
+        <p class="drop-title">Drop a robot here</p>
+        <p class="drop-help">a <code>.urdf</code> / <code>.xacro</code> file, a whole description folder (with meshes) or a <code>.zip</code></p>
+        <p class="drop-buttons">
+          <button type="button" id="pick-files">Choose files</button>
+          <button type="button" id="pick-folder">Choose folder</button>
+        </p>
+        <!-- Hidden file inputs opened by the two buttons -->
+        <input type="file" id="file-input" multiple hidden>
+        <input type="file" id="folder-input" webkitdirectory hidden>
+        <p id="drop-status" class="drop-status" aria-live="polite"></p>
+      </div>
+
+      <div class="input-side">
+        <label class="field">
+          <span>…or a path on this computer</span>
+          <input type="text" id="path-input" placeholder="/home/you/ws/src/my_robot/urdf/arm.urdf" spellcheck="false">
+        </label>
+
+        <fieldset class="targets">
+          <legend>Check against</legend>
+          <label><input type="checkbox" id="target-mujoco" checked> MuJoCo <small id="note-mujoco"></small></label>
+          <label><input type="checkbox" id="target-gazebo" checked> Gazebo <small id="note-gazebo"></small></label>
+        </fieldset>
+
+        <!-- Shown when a folder holds several robot files -->
+        <label class="field" id="candidate-field" hidden>
+          <span>Several robot files found, pick one</span>
+          <select id="candidate-select"></select>
+        </label>
+
+        <div class="actions">
+          <button type="button" id="analyze" class="primary">Analyze</button>
+          <span id="examples" class="examples"></span>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <!-- ===== Results (hidden until the first analysis) ===== -->
+    <div id="results" hidden>
+      <!-- Headline numbers -->
+      <section class="tiles" id="tiles" aria-label="Summary"></section>
+
+      <div class="columns">
+        <!-- Left: the checks -->
+        <section class="card" aria-label="Checks">
+          <div class="tabs" role="tablist" id="tabs"></div>
+          <div id="checks"></div>
+        </section>
+
+        <!-- Right: the 3D viewer -->
+        <section class="card viewer-card" aria-label="3D view">
+          <div class="viewer-toolbar">
+            <label><input type="radio" name="shape" value="visual" checked> Visual shapes</label>
+            <label><input type="radio" name="shape" value="collision"> Collision shapes</label>
+            <label><input type="checkbox" id="show-reach"> Reach samples</label>
+            <button type="button" id="reset-pose">Reset pose</button>
+          </div>
+          <div id="viewer" class="viewer"><p id="viewer-message" class="viewer-message"></p></div>
+          <p class="legend">
+            <span class="swatch swatch-error"></span> ✕ link with an error
+            <span class="swatch swatch-warn"></span> ⚠ link with a warning
+            <span class="swatch swatch-select"></span> selected
+            · drag to rotate, wheel to zoom, right-drag to move
+          </p>
+          <div id="sliders" class="sliders"></div>
+        </section>
+      </div>
+
+      <!-- What each simulator makes of the file -->
+      <section class="card" aria-label="Comparison">
+        <h2>The same file in each simulator</h2>
+        <p class="hint">Measured by loading the robot into the simulators on this computer. Differences from the URDF are marked ⚠.</p>
+        <div class="table-wrap"><table id="compare"></table></div>
+        <div id="mass-section" hidden>
+          <h3>Mass per body: URDF and MuJoCo</h3>
+          <div class="table-wrap"><table id="mass-table"></table></div>
+        </div>
+      </section>
+
+      <!-- Downloads -->
+      <section class="card" aria-label="Downloads">
+        <h2>Export</h2>
+        <p class="hint">The converted files are written by each simulator's own converter. urdf-lint never changes a value of your robot; a notes file in each archive lists what the converter did.</p>
+        <div class="exports" id="exports"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Shown while the checks run -->
+  <div id="busy" class="busy" hidden>
+    <div class="busy-box" role="status"><div class="spinner"></div><span id="busy-text">Working…</span></div>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

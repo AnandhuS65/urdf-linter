@@ -9,3 +9,5 @@ build/
 dist/
 # Reports written by the linter (SVG pictures + markdown tables)
 urdf_lint_reports/
+# Real robot descriptions downloaded by scripts/fetch_robots.py
+third_party/

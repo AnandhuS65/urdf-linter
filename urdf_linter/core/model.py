@@ -19,6 +19,9 @@ class RobotModel:
     robot: object
     # Folder of the original file, used to find mesh files
     base_dir: str
+    # The URDF as text (for xacro files: the text after expanding the macros).
+    # The simulator targets hand this text to MuJoCo and Gazebo.
+    urdf_text: str = ""
 
     # -----------------------------------------------------------------------
     # Simple lists

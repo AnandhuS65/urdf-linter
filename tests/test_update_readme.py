@@ -6,7 +6,7 @@ import pytest
 # Shared test helpers
 from helpers import BROKEN_ARM, GOOD_ARM
 # The functions under test
-from urdf_linter import update_readme as ur
+from urdf_linter.reports import readme as ur
 from urdf_linter.cli import main, picture_name
 
 # A small README with the two markers and text around them
@@ -56,7 +56,8 @@ def test_full_update_from_real_report(tmp_path):
     text = readme.read_text()
     # Test line, one row per robot and the picture with a relative path
     assert "**Unit tests:** ✅ 5 of 5 passing" in text
-    assert "✅ PASS | 0 | 0 | 9.50 | 1.10 | 100 % |" in text
+    # No simulator was asked for in this report: both columns show a dash
+    assert "✅ PASS | - | - | 0 | 0 | 9.50 | 1.10 | 100 % |" in text
     assert "❌ FAIL" in text
     assert f"(docs/reports/{picture_name(GOOD_ARM)})" in text
     # The linked picture really exists
@@ -67,3 +68,15 @@ def test_image_url_pattern_is_used_for_picture_links(tmp_path):
     # With --image-url the report links pictures on a web address
     main([GOOD_ARM, "--report-dir", str(tmp_path), "--image-url", "https://example.org/p/{name}?raw=1"])
     assert f"(https://example.org/p/{picture_name(GOOD_ARM)}?raw=1)" in (tmp_path / "report.md").read_text()
+
+
+def test_simulator_columns_show_the_status_per_simulator():
+    # One entry as report.json holds it, with MuJoCo warned and Gazebo failed
+    entry = {
+        "path": "arm.urdf", "robot": "arm", "status": "FAIL", "errors": 1, "warnings": 2,
+        "total_mass": 1.0, "reach": None, "ik_success_rate": None,
+        "targets": {"mujoco": "WARN", "gazebo": "FAIL"},
+    }
+    section = ur.build_section([entry], "docs/reports")
+    assert "| Robot file | Result | MuJoCo | Gazebo |" in section
+    assert "| ❌ FAIL | ⚠️ WARN | ❌ FAIL | 1 | 2 |" in section

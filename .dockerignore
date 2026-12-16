@@ -5,3 +5,5 @@ __pycache__
 *.egg-info
 build
 urdf_lint_reports
+# Downloaded robots (scripts/fetch_robots.py), mounted at run time instead
+third_party

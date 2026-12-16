@@ -6,9 +6,9 @@ import json
 # Shared test helpers
 from helpers import BROKEN_ARM, GOOD_ARM
 # The functions under test
-from urdf_linter import report_markdown as rm
+from urdf_linter.reports import markdown as rm
 from urdf_linter.cli import main, picture_name
-from urdf_linter.report_svg import write_reach_svg
+from urdf_linter.reports.svg import write_reach_svg
 from urdf_linter.runner import lint_file
 
 
@@ -101,3 +101,20 @@ def test_report_dir_contains_all_files(tmp_path):
 def test_picture_name_is_safe():
     # Slashes and dots become underscores
     assert picture_name("robots/arm.urdf.xacro") == "robots_arm_urdf_xacro.svg"
+
+
+def test_target_status_is_the_worst_status_of_that_simulator():
+    # Imported here: this test needs MuJoCo for a real target result
+    import pytest
+
+    pytest.importorskip("mujoco")
+    from helpers import GOOD_ARM
+    from urdf_linter.reports.markdown import report_to_dict, target_status
+    from urdf_linter.runner import lint_file
+
+    report = lint_file(GOOD_ARM, targets=["mujoco"])
+    # The good arm has no problem in MuJoCo
+    assert target_status(report, "mujoco") == "PASS"
+    # Gazebo was not asked for
+    assert target_status(report, "gazebo") is None
+    assert report_to_dict(report)["targets"] == {"mujoco": "PASS", "gazebo": None}

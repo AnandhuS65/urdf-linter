@@ -16,7 +16,7 @@ import numpy as np
 import trimesh
 
 # Function that turns "package://..." into a real file path
-from urdf_linter.loader import resolve_mesh_path
+from urdf_linter.core.loader import resolve_mesh_path
 
 
 class GeometryError(Exception):
