@@ -22,9 +22,10 @@ ENV DEBIAN_FRONTEND=noninteractive
 #   python3-pip / python3-venv : to install Python libraries
 #   ros-jazzy-xacro            : the xacro tool with ROS support ($(find pkg))
 #   libgl1 / libglib2.0-0      : small system libraries some mesh loaders need
+# Acquire::Retries=3 repeats a download that failed (flaky network).
 # The last line deletes the apt cache to keep the image small.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+RUN apt-get -o Acquire::Retries=3 update \
+    && apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
         python3-pip python3-venv ros-jazzy-xacro libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
