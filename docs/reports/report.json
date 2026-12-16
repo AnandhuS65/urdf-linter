@@ -645,14 +645,8 @@
       {
         "id": "gazebo.sim",
         "title": "Gazebo: simulation runs (live test)",
-        "status": "PASS",
-        "findings": [
-          {
-            "severity": "INFO",
-            "subject": "",
-            "message": "1000 steps (1.0 s of simulated time) ran without errors"
-          }
-        ]
+        "status": "SKIP",
+        "findings": []
       }
     ]
   },
@@ -952,14 +946,8 @@
       {
         "id": "gazebo.sim",
         "title": "Gazebo: simulation runs (live test)",
-        "status": "PASS",
-        "findings": [
-          {
-            "severity": "INFO",
-            "subject": "",
-            "message": "1000 steps (1.0 s of simulated time) ran without errors"
-          }
-        ]
+        "status": "SKIP",
+        "findings": []
       }
     ]
   }

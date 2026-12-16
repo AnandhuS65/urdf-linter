@@ -74,7 +74,7 @@
 | Gazebo: joint limits and control carry over | ✅ PASS | **INFO** no <gazebo> plugin and no <ros2_control> tag: in Gazebo the joints are passive and no joint states are published. Add gz_ros2_control or a joint controller plugin |
 | Gazebo: conversion to SDF keeps every link (live test) | ✅ PASS | **INFO** `tool0`: 1 link(s) on fixed joints are merged into their parent and only remain as frames (their mass is added to the parent)<br>**INFO** total mass: 9.50 kg in the URDF, 9.50 kg in Gazebo |
 | Gazebo: the converted SDF is valid (live test) | ✅ PASS |  |
-| Gazebo: simulation runs (live test) | ✅ PASS | **INFO** 1000 steps (1.0 s of simulated time) ran without errors |
+| Gazebo: simulation runs (live test) | ⏭️ SKIP | the simulator 'gz sim' is not installed here (only the converter 'gz sdf') |
 
 ![Reach envelope of good_arm](examples_good_arm_urdf.svg)
 
@@ -110,6 +110,6 @@
 | Gazebo: joint limits and control carry over | ✅ PASS | **INFO** no <gazebo> plugin and no <ros2_control> tag: in Gazebo the joints are passive and no joint states are published. Add gz_ros2_control or a joint controller plugin |
 | Gazebo: conversion to SDF keeps every link (live test) | ✅ PASS | **INFO** `tool0`: 1 link(s) on fixed joints are merged into their parent and only remain as frames (their mass is added to the parent)<br>**INFO** total mass: 5.00 kg in the URDF, 5.00 kg in Gazebo |
 | Gazebo: the converted SDF is valid (live test) | ✅ PASS |  |
-| Gazebo: simulation runs (live test) | ✅ PASS | **INFO** 1000 steps (1.0 s of simulated time) ran without errors |
+| Gazebo: simulation runs (live test) | ⏭️ SKIP | the simulator 'gz sim' is not installed here (only the converter 'gz sdf') |
 
 ![Reach envelope of two_link](examples_two_link_urdf_xacro.svg)
