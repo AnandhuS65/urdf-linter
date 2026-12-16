@@ -203,8 +203,8 @@ blocks the commit when the exit code is 1.
 
 ### Trade-off 1: own forward kinematics instead of a library
 
-**Decision.** `kinematics.py` implements FK, the Jacobian and IK in about 150
-lines of numpy, instead of using `yourdfpy`'s scene graph, Pinocchio or KDL.
+**Decision.** `kinematics.py` implements FK, the Jacobian and IK in one file of
+about 270 lines of numpy (half of them comments), instead of using `yourdfpy`'s scene graph, Pinocchio or KDL.
 
 **Gained.** A linter must keep working on files that are *broken*, which is
 exactly where libraries tend to crash or silently "fix" values. The code has
