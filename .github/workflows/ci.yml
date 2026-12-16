@@ -67,7 +67,7 @@ jobs:
     steps:
       # Download the repository
       - name: Check out the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Build the image described by the Dockerfile
       - name: Build the Docker image
@@ -109,7 +109,7 @@ jobs:
 
       # Keep the report files downloadable from the run page
       - name: Upload the reports
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: urdf-lint-reports
           path: ${{ env.REPORT_DIR }}
