@@ -22,7 +22,7 @@ from urdf_linter.reports.markdown import format_json, format_markdown, format_su
 # Plain text report writer
 from urdf_linter.reports.text import format_text
 # The function that runs all checks on one file
-from urdf_linter.runner import lint_file
+from urdf_linter.runner import KNOWN_TARGETS, lint_file
 
 
 def build_parser():
@@ -37,6 +37,12 @@ def build_parser():
     # --strict turns warnings into failures
     parser.add_argument(
         "--strict", action="store_true", help="treat warnings as errors"
+    )
+    # --target adds the checks of one or more simulators
+    parser.add_argument(
+        "--target", nargs="+", choices=KNOWN_TARGETS, default=[], metavar="SIM",
+        help="also check what these simulators will do with the robot: "
+             + ", ".join(KNOWN_TARGETS),
     )
     # --format chooses how the result is printed
     parser.add_argument(
@@ -108,7 +114,7 @@ def main(argv=None):
         print("urdf-lint: no .urdf / .xacro files found")
         return 0
     # Lint every file and collect the reports
-    reports = [lint_file(path) for path in files]
+    reports = [lint_file(path, args.target) for path in files]
     # The run failed when at least one file did not pass
     failed = [report for report in reports if not report.passed(strict=args.strict)]
     # Print the result in the format the user asked for

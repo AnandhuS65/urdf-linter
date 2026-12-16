@@ -146,7 +146,7 @@ def load_robot_from_text(urdf_text, path="<text>"):
     # Folder of the file, mesh paths are looked up relative to it
     base_dir = os.path.dirname(os.path.abspath(path))
     # Wrap everything into our model class
-    return RobotModel(path=path, robot=urdf.robot, base_dir=base_dir)
+    return RobotModel(path=path, robot=urdf.robot, base_dir=base_dir, urdf_text=urdf_text)
 
 
 # ---------------------------------------------------------------------------
