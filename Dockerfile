@@ -9,7 +9,11 @@
 # ---------------------------------------------------------------------------
 
 # Official ROS 2 Jazzy image (Ubuntu 24.04).  "ros-core" is the smallest one.
-FROM ros:jazzy-ros-core
+# It is a build argument, so the same image can be downloaded from another
+# registry when Docker Hub is busy:
+#   docker build --build-arg BASE_IMAGE=public.ecr.aws/docker/library/ros:jazzy-ros-core .
+ARG BASE_IMAGE=ros:jazzy-ros-core
+FROM ${BASE_IMAGE}
 
 # Do not ask questions during "apt-get install"
 ENV DEBIAN_FRONTEND=noninteractive

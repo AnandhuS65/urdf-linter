@@ -170,6 +170,7 @@ only show pictures that have a web address.
 | Kinematic checks show `SKIP` | The robot tree is broken. Fix the errors of the "one tree" check first. |
 | A self-collision is reported that you accept | The two links are separated by at least two moving joints and overlap at the home pose. Change the collision shapes or the home pose. Links joined by a `fixed` joint are never reported. |
 | No pictures in the pull request comment | Pictures only work in public repositories and for pull requests from the same repository (forks get a read-only token). The table is still on the run's summary page. |
+| `docker build` fails with `429 Too Many Requests` | Docker Hub is rate-limiting you. Use the mirror: `docker build --build-arg BASE_IMAGE=public.ecr.aws/docker/library/ros:jazzy-ros-core -t urdf-linter .` (CI does this automatically). |
 | Files written by Docker belong to root | Use `scripts/in-docker.sh`, it runs the container as your own user. |
 
 ## Known limits
