@@ -641,6 +641,12 @@ These are my estimates from the measurements above, not a benchmark.
 
 ---
 
+The full list of what version 1.0.0 does not do or was not tested on is in
+the README, section "Constraints of the current version". Know that list: an
+interviewer trusts a candidate who can say where their own tool stops.
+
+---
+
 ## 7. Glossary
 
 | Term | Meaning |

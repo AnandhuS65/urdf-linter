@@ -333,23 +333,64 @@ to change; you change it.
 | `docker build` fails with `429 Too Many Requests` | Docker Hub is rate-limiting you. Use the mirror: `docker build --build-arg BASE_IMAGE=public.ecr.aws/docker/library/ros:jazzy-ros-core -t urdf-linter .` (CI does this automatically). |
 | Files written by Docker belong to root | Use `scripts/in-docker.sh`, it runs the container as your own user. |
 
-## Known limits
+## Constraints of the current version (1.0.0)
 
-- Built and tested for fixed-base arms with up to 7 joints. Other robots get
-  a warning and are checked anyway; treat their kinematic results with care.
-- Tested on five real arms from three vendors. That is evidence, not proof.
+Read this before you rely on a result. Everything here is known and on
+purpose, or simply not tested yet.
+
+### What it is built for
+
+- **Fixed-base industrial arms with up to 7 joints.** Other robots (grippers
+  with many fingers, dual arms, mobile, legged, humanoid) get a warning and
+  are checked anyway; treat their kinematic results with care.
+- **MuJoCo and Gazebo only.** Isaac Sim and other simulators are not covered.
+- **It reports, it does not repair.** No value of your robot is ever changed.
+
+### What the checks do not cover
+
 - MuJoCo contacts and self-collision are tested at the start pose only (all
   joints at 0, or at the nearest limit), not over the whole workspace.
-- The tool does not tune controllers, actuators or damping. It tells you
-  that a URDF brings none.
+- Controllers, actuators and damping are not tuned or judged. The tool only
+  tells you that a URDF brings none.
 - The reach envelope comes from random sampling, so it is an estimate.
 - Inverse kinematics is position-only (the orientation of the tool is ignored).
 - `planar` and `floating` joints are treated as fixed.
-- The 3D view shows shapes in one colour per link (no textures).
 - The thresholds (mass ratio 100:1, axis tilt 5°, and so on) are rules of
   thumb. They are constants at the top of each file in `urdf_linter/checks/`.
-- Simulator behaviour was measured with MuJoCo 4.2 and Gazebo Harmonic.
-  Other versions can differ; the live tests will show it.
+
+### What it was tested on, and what not
+
+- Five real arms from three vendors (UR3e, UR5e, UR10e, Fanuc M-710iC/70,
+  KUKA iiwa7). That is evidence, not proof.
+- Ubuntu 24.04 (WSL2) with ROS 2 Jazzy, MuJoCo 4.2 and Gazebo Harmonic.
+  Other versions can behave differently; the live tests will show it.
+  Windows and macOS without WSL are not tested.
+- The dashboard was tested in a Chromium browser only. Firefox and Safari
+  are not tested.
+- Uploads were tested with single files and zip archives. Dragging a large
+  folder with the mouse uses the same code but was not tested by hand.
+- In Docker and on GitHub the short Gazebo simulation run is skipped,
+  because the image only contains Gazebo's converter.
+- The code is covered by automated tests, but it has had no independent
+  code review.
+
+### Behaviours to know
+
+- `urdf-lint` **without files starts the dashboard**. A script that calls it
+  with an empty file list will wait for `Ctrl+C` instead of finishing.
+- Robot files must come **before** `--target`:
+  `urdf-lint arm.urdf --target mujoco`. The other order gives a usage error.
+- A xacro file that uses `$(find other_package)` can fail when dropped into
+  the browser, because the other package is not uploaded. Type its path on
+  the computer instead, with the ROS workspace sourced.
+- A single dropped `.urdf` has no meshes with it. Drop the whole description
+  folder or a zip to see the shapes and to run the mesh checks.
+- The dashboard is for one user on one computer. It keeps the last 8 results
+  in memory and deletes uploads when it stops. One upload may hold at most
+  300 MB and 5000 files.
+- The 3D view shows one colour per link (no textures).
+- The Gazebo export contains the SDF only. Its meshes stay in your own
+  package and are found through `GZ_SIM_RESOURCE_PATH`.
 
 ## Project layout
 
@@ -383,6 +424,10 @@ tests/                 pytest tests
 
 See [ARCHITECTURE_AND_INTERVIEW_GUIDE.md](ARCHITECTURE_AND_INTERVIEW_GUIDE.md)
 for how the pieces fit together and why they were built this way.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
 
 ## Third-party parts
 

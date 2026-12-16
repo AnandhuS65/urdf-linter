@@ -10,9 +10,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "urdf-linter"
-version = "0.1.0"
+version = "1.0.0"
 description = "Sanity linter for URDF / Xacro robot description files"
 readme = "README.md"
+# The licence (MIT) is in the LICENSE file
 requires-python = ">=3.10"
 # Libraries the linter imports at runtime
 dependencies = [
