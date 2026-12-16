@@ -41,6 +41,8 @@ concurrency:
 env:
   # name of the Docker image built in this run (used by scripts/in-docker.sh)
   IMAGE: urdf-linter:ci
+  # the same ROS base image on another registry, used when Docker Hub is busy
+  MIRROR_BASE_IMAGE: public.ecr.aws/docker/library/ros:jazzy-ros-core
   # robot files that must pass (the gate)
   GOOD_ROBOTS: examples/good_arm.urdf examples/two_link.urdf.xacro
   # folder or files that appear in the report
@@ -69,9 +71,31 @@ jobs:
       - name: Check out the code
         uses: actions/checkout@v7
 
-      # Build the image described by the Dockerfile
+      # Build the image described by the Dockerfile.
+      # Downloads sometimes fail for reasons outside this project:
+      #   - GitHub runners share IP addresses, so Docker Hub sometimes answers
+      #     "429 Too Many Requests"
+      #   - Ubuntu package servers return "404" for a few minutes while a new
+      #     security update is being published
+      # So the build is tried up to three times.  Each attempt first uses
+      # Docker Hub and then the same official ROS image from the Amazon mirror.
       - name: Build the Docker image
-        run: docker build -t "$IMAGE" .
+        run: |
+          for attempt in 1 2 3; do
+            if docker build -t "$IMAGE" .; then
+              echo "Built with the base image from Docker Hub (attempt $attempt)."
+              exit 0
+            fi
+            echo "::warning::Build with Docker Hub failed, trying the mirror $MIRROR_BASE_IMAGE"
+            if docker build -t "$IMAGE" --build-arg BASE_IMAGE="$MIRROR_BASE_IMAGE" .; then
+              echo "Built with the base image from the mirror (attempt $attempt)."
+              exit 0
+            fi
+            echo "Attempt $attempt failed, waiting 30 seconds before the next one."
+            sleep 30
+          done
+          echo "::error::The Docker image could not be built in three attempts"
+          exit 1
 
       # Run pytest; --junitxml writes the result to a file for the README
       - name: Run the unit tests
