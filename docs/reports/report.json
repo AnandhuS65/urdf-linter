@@ -1,0 +1,455 @@
+[
+  {
+    "path": "examples/broken_arm.urdf",
+    "robot": "broken_arm",
+    "status": "FAIL",
+    "errors": 3,
+    "warnings": 6,
+    "total_mass": 8.201,
+    "reach": {
+      "tip": "camera",
+      "max_reach": 1.3856206540739755,
+      "bounds_min": [
+        -0.9462846257324637,
+        -0.9347775937639181,
+        -0.33587077465733783
+      ],
+      "bounds_max": [
+        0.9523716534322441,
+        0.9727886043974283,
+        1.385594429448053
+      ],
+      "dof": 3
+    },
+    "ik_success_rate": 1.0,
+    "checks": [
+      {
+        "id": "load",
+        "title": "File can be loaded",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "structure.names",
+        "title": "Unique link / joint names",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "structure.tree",
+        "title": "Links and joints form one tree",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "inertia.mass",
+        "title": "Mass is positive",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "inertia.positive_definite",
+        "title": "Inertia matrix is physically valid",
+        "status": "FAIL",
+        "findings": [
+          {
+            "severity": "ERROR",
+            "subject": "link1",
+            "message": "inertia matrix is not positive definite (principal moments: -0.0338, 0.0025, 0.0663)"
+          }
+        ]
+      },
+      {
+        "id": "inertia.plausible",
+        "title": "Inertia fits mass and link size",
+        "status": "WARN",
+        "findings": [
+          {
+            "severity": "WARN",
+            "subject": "link2",
+            "message": "inertia is too large for the shape: radius of gyration 4.52 m but the link only extends 0.204 m from its centre of mass (wrong units or wrong mass?)"
+          }
+        ]
+      },
+      {
+        "id": "inertia.mass_ratio",
+        "title": "Realistic mass ratios between links",
+        "status": "WARN",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "total robot mass: 8.201 kg"
+          },
+          {
+            "severity": "WARN",
+            "subject": "joint2",
+            "message": "mass ratio 2000:1 between 'link1' (2 kg) and 'link2' (0.001 kg), simulators become unstable above 100:1"
+          },
+          {
+            "severity": "WARN",
+            "subject": "joint3",
+            "message": "mass ratio 1000:1 between 'link2' (0.001 kg) and 'link3' (1 kg), simulators become unstable above 100:1"
+          }
+        ]
+      },
+      {
+        "id": "joints.axis",
+        "title": "Joint axes are normalised and aligned",
+        "status": "WARN",
+        "findings": [
+          {
+            "severity": "WARN",
+            "subject": "joint2",
+            "message": "axis [0.0, 0.98, 0.03] has length 0.9805, it should be 1 (not every tool normalises it)"
+          },
+          {
+            "severity": "WARN",
+            "subject": "joint2",
+            "message": "axis [0.0, 0.98, 0.03] is tilted 1.75 deg away from a main axis (misaligned on purpose, or CAD export noise?)"
+          }
+        ]
+      },
+      {
+        "id": "joints.limits",
+        "title": "Joint limits are valid",
+        "status": "FAIL",
+        "findings": [
+          {
+            "severity": "ERROR",
+            "subject": "joint3",
+            "message": "lower limit 2 is above upper limit -2"
+          }
+        ]
+      },
+      {
+        "id": "geometry.collision_present",
+        "title": "Visible links have collision shapes",
+        "status": "WARN",
+        "findings": [
+          {
+            "severity": "WARN",
+            "subject": "link3",
+            "message": "has a <visual> but no <collision> (objects will pass through it)"
+          }
+        ]
+      },
+      {
+        "id": "geometry.primitive_sizes",
+        "title": "Primitive shapes have positive sizes",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "geometry.meshes",
+        "title": "Mesh files exist and are watertight",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "kinematics.self_collision",
+        "title": "No self-collision at the home pose",
+        "status": "FAIL",
+        "findings": [
+          {
+            "severity": "ERROR",
+            "subject": "base_link <-> camera",
+            "message": "collision shapes overlap by 125.0 cm^3 at the home pose (the robot starts in collision)"
+          }
+        ]
+      },
+      {
+        "id": "kinematics.reach",
+        "title": "Reach envelope (forward kinematics)",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "camera",
+            "message": "max reach 1.386 m from 'base_link', x [-0.95, 0.95] y [-0.93, 0.97] z [-0.34, 1.39] m (2000 samples, 3 joints in the chain)"
+          }
+        ]
+      },
+      {
+        "id": "kinematics.ik",
+        "title": "Inverse kinematics round trip",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "camera",
+            "message": "IK solved 20 of 20 reachable targets within 1 mm"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "examples/good_arm.urdf",
+    "robot": "good_arm",
+    "status": "PASS",
+    "errors": 0,
+    "warnings": 0,
+    "total_mass": 9.5,
+    "reach": {
+      "tip": "tool0",
+      "max_reach": 1.0997631980594855,
+      "bounds_min": [
+        -0.6855925876866555,
+        -0.6888240326712476,
+        0.10818167520037547
+      ],
+      "bounds_max": [
+        0.6991110165015961,
+        0.6935889007080343,
+        1.0996234688617665
+      ],
+      "dof": 3
+    },
+    "ik_success_rate": 1.0,
+    "checks": [
+      {
+        "id": "load",
+        "title": "File can be loaded",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "structure.names",
+        "title": "Unique link / joint names",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "structure.tree",
+        "title": "Links and joints form one tree",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "inertia.mass",
+        "title": "Mass is positive",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "inertia.positive_definite",
+        "title": "Inertia matrix is physically valid",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "inertia.plausible",
+        "title": "Inertia fits mass and link size",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "inertia.mass_ratio",
+        "title": "Realistic mass ratios between links",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "total robot mass: 9.500 kg"
+          }
+        ]
+      },
+      {
+        "id": "joints.axis",
+        "title": "Joint axes are normalised and aligned",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "joints.limits",
+        "title": "Joint limits are valid",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "geometry.collision_present",
+        "title": "Visible links have collision shapes",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "geometry.primitive_sizes",
+        "title": "Primitive shapes have positive sizes",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "geometry.meshes",
+        "title": "Mesh files exist and are watertight",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "kinematics.self_collision",
+        "title": "No self-collision at the home pose",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "kinematics.reach",
+        "title": "Reach envelope (forward kinematics)",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "tool0",
+            "message": "max reach 1.100 m from 'base_link', x [-0.69, 0.70] y [-0.69, 0.69] z [0.11, 1.10] m (2000 samples, 3 joints in the chain)"
+          }
+        ]
+      },
+      {
+        "id": "kinematics.ik",
+        "title": "Inverse kinematics round trip",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "tool0",
+            "message": "IK solved 20 of 20 reachable targets within 1 mm"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "examples/two_link.urdf.xacro",
+    "robot": "two_link",
+    "status": "PASS",
+    "errors": 0,
+    "warnings": 0,
+    "total_mass": 5.0,
+    "reach": {
+      "tip": "tool0",
+      "max_reach": 0.5999999998164028,
+      "bounds_min": [
+        -0.4987272520071962,
+        0.0,
+        0.13565288354888852
+      ],
+      "bounds_max": [
+        0.498694025842854,
+        0.0,
+        0.5999999988984174
+      ],
+      "dof": 1
+    },
+    "ik_success_rate": 1.0,
+    "checks": [
+      {
+        "id": "load",
+        "title": "File can be loaded",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "structure.names",
+        "title": "Unique link / joint names",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "structure.tree",
+        "title": "Links and joints form one tree",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "inertia.mass",
+        "title": "Mass is positive",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "inertia.positive_definite",
+        "title": "Inertia matrix is physically valid",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "inertia.plausible",
+        "title": "Inertia fits mass and link size",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "inertia.mass_ratio",
+        "title": "Realistic mass ratios between links",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "total robot mass: 5.000 kg"
+          }
+        ]
+      },
+      {
+        "id": "joints.axis",
+        "title": "Joint axes are normalised and aligned",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "joints.limits",
+        "title": "Joint limits are valid",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "geometry.collision_present",
+        "title": "Visible links have collision shapes",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "geometry.primitive_sizes",
+        "title": "Primitive shapes have positive sizes",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "geometry.meshes",
+        "title": "Mesh files exist and are watertight",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "kinematics.self_collision",
+        "title": "No self-collision at the home pose",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "kinematics.reach",
+        "title": "Reach envelope (forward kinematics)",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "tool0",
+            "message": "max reach 0.600 m from 'base_link', x [-0.50, 0.50] y [0.00, 0.00] z [0.14, 0.60] m (2000 samples, 1 joints in the chain)"
+          }
+        ]
+      },
+      {
+        "id": "kinematics.ik",
+        "title": "Inverse kinematics round trip",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "tool0",
+            "message": "IK solved 20 of 20 reachable targets within 1 mm"
+          }
+        ]
+      }
+    ]
+  }
+]

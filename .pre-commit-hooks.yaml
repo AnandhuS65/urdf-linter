@@ -1,0 +1,21 @@
+# ---------------------------------------------------------------------------
+# Hook definition for https://pre-commit.com
+# Other repositories can use the linter by adding this to their
+# .pre-commit-config.yaml:
+#
+#   repos:
+#     - repo: https://github.com/AnandhuS65/urdf-linter
+#       rev: master        # better: a tag or commit id
+#       hooks:
+#         - id: urdf-lint
+# ---------------------------------------------------------------------------
+- id: urdf-lint
+  # Text shown in the terminal while the hook runs
+  name: URDF / Xacro sanity linter
+  description: Checks robot description files for physics and kinematics mistakes
+  # The command that is started, pre-commit adds the changed files at the end
+  entry: urdf-lint
+  # pre-commit creates its own Python environment and pip-installs this repo
+  language: python
+  # Only run for robot description files
+  files: \.(urdf|xacro)$

@@ -1,0 +1,18 @@
+# ---------------------------------------------------------------------------
+# pre-commit configuration of THIS repository.
+# Activate it once with:   pip install pre-commit && pre-commit install
+# After that the linter runs on every "git commit" that touches a robot file.
+# ---------------------------------------------------------------------------
+repos:
+  # "local" means: the hook lives in this repository
+  - repo: local
+    hooks:
+      - id: urdf-lint
+        name: URDF / Xacro sanity linter
+        # Run the linter from the working tree with the current Python
+        entry: python -m urdf_linter
+        language: system
+        # Only run for robot description files
+        files: \.(urdf|xacro)$
+        # The broken example is broken on purpose, do not block commits on it
+        exclude: ^examples/broken_arm\.urdf$

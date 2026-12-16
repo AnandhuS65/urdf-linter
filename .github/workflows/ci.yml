@@ -1,0 +1,171 @@
+# ---------------------------------------------------------------------------
+# Continuous integration for the URDF / Xacro sanity linter.
+#
+# Runs on free GitHub-hosted Ubuntu runners.  Every step runs inside the
+# Docker image built from the Dockerfile, so CI and your laptop behave the same.
+#
+# What it does:
+#   1. builds the Docker image
+#   2. runs the unit tests
+#   3. proves that the linter still catches the intentionally broken robot
+#   4. fails the build when one of the good robots has an error
+#   5. on pull requests: posts the pass/fail table and reach pictures as a comment
+#   6. on the default branch: rewrites the results section of the README
+# ---------------------------------------------------------------------------
+
+name: CI
+
+# When the workflow starts
+on:
+  # every push to the main branch (both common names are listed)
+  push:
+    branches: [main, master]
+  # every pull request
+  pull_request:
+  # the "Run workflow" button on the Actions page
+  workflow_dispatch:
+
+# What the automatic GitHub token may do
+permissions:
+  # push the README update and the pictures branch
+  contents: write
+  # write the comment on the pull request
+  pull-requests: write
+
+# A new push cancels the run of an older push on the same branch
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Values used by several steps
+env:
+  # name of the Docker image built in this run (used by scripts/in-docker.sh)
+  IMAGE: urdf-linter:ci
+  # robot files that must pass (the gate)
+  GOOD_ROBOTS: examples/good_arm.urdf examples/two_link.urdf.xacro
+  # folder or files that appear in the report
+  REPORT_ROBOTS: examples
+  # where the report files are written
+  REPORT_DIR: docs/reports
+  # branch that stores the pictures shown in pull request comments
+  PICTURE_BRANCH: urdf-lint-reports
+  # "true" for pull requests from this repository.  Pull requests from forks
+  # get a read-only token, so they cannot comment or push pictures.
+  CAN_COMMENT: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+  # number and newest commit of the pull request (empty on normal pushes)
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+  PR_SHA: ${{ github.event.pull_request.head.sha }}
+
+jobs:
+  lint:
+    name: Test and lint robots
+    # free GitHub-hosted runner
+    runs-on: ubuntu-latest
+    # stop a hanging run after 20 minutes
+    timeout-minutes: 20
+
+    steps:
+      # Download the repository
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      # Build the image described by the Dockerfile
+      - name: Build the Docker image
+        run: docker build -t "$IMAGE" .
+
+      # Run pytest; --junitxml writes the result to a file for the README
+      - name: Run the unit tests
+        run: |
+          mkdir -p build
+          scripts/in-docker.sh python -m pytest -p no:cacheprovider --junitxml=build/junit.xml
+
+      # The linter must return a failure for the broken example robot
+      - name: Self-test, the broken robot must be rejected
+        run: |
+          if scripts/in-docker.sh urdf-lint examples/broken_arm.urdf; then
+            echo "::error::The linter accepted examples/broken_arm.urdf"
+            exit 1
+          fi
+          echo "The broken robot was rejected, as it should be."
+
+      # The gate: this step fails the build when a good robot has an error
+      - name: Lint the robots that must pass
+        run: scripts/in-docker.sh urdf-lint $GOOD_ROBOTS
+
+      # Write report.md, report.json and one SVG picture per robot.
+      # The report also contains the broken robot, so "|| true" ignores
+      # the failure exit code here (the gate is the step above).
+      - name: Write the reports
+        run: |
+          # On pull requests the pictures are linked from the pictures branch
+          IMAGE_URL="{name}"
+          if [ "$CAN_COMMENT" = "true" ]; then
+            IMAGE_URL="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${PICTURE_BRANCH}/pr-${PR_NUMBER}/${PR_SHA}/{name}?sanitize=true"
+          fi
+          scripts/in-docker.sh urdf-lint $REPORT_ROBOTS \
+            --report-dir "$REPORT_DIR" --image-url "$IMAGE_URL" || true
+          # Show the tables on the summary page of this run (without pictures)
+          grep -v '^!\[' "$REPORT_DIR/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # Keep the report files downloadable from the run page
+      - name: Upload the reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: urdf-lint-reports
+          path: ${{ env.REPORT_DIR }}
+
+      # Name and e-mail used for the commits made by this workflow
+      - name: Set the git identity of the bot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      # GitHub cannot show an SVG that is only attached to a comment, it
+      # needs a web address.  So the pictures are pushed to a separate branch.
+      - name: Publish the pictures (pull requests only)
+        if: env.CAN_COMMENT == 'true'
+        run: |
+          WORK="$RUNNER_TEMP/pictures"
+          if git ls-remote --exit-code --heads origin "$PICTURE_BRANCH" > /dev/null; then
+            # The branch exists: download it into a second working folder
+            git fetch --depth 1 origin "$PICTURE_BRANCH"
+            git worktree add "$WORK" FETCH_HEAD
+          else
+            # First time: create an empty branch without history
+            git worktree add --detach "$WORK"
+            git -C "$WORK" checkout --orphan "$PICTURE_BRANCH"
+            git -C "$WORK" rm -rfq .
+          fi
+          # Copy the pictures into a folder for this pull request and commit
+          mkdir -p "$WORK/pr-$PR_NUMBER/$PR_SHA"
+          cp "$REPORT_DIR"/*.svg "$WORK/pr-$PR_NUMBER/$PR_SHA/"
+          git -C "$WORK" add -A
+          git -C "$WORK" commit -m "Pictures for pull request #$PR_NUMBER"
+          git -C "$WORK" push origin "HEAD:refs/heads/$PICTURE_BRANCH"
+
+      # Post report.md as a comment.  --edit-last updates the comment of an
+      # earlier run; when there is none yet, a new comment is created.
+      - name: Comment on the pull request
+        if: env.CAN_COMMENT == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr comment "$PR_NUMBER" --edit-last --body-file "$REPORT_DIR/report.md" \
+            || gh pr comment "$PR_NUMBER" --body-file "$REPORT_DIR/report.md"
+
+      # Rewrite the results section of the README and commit it together
+      # with the fresh pictures.  "[skip ci]" stops this commit from
+      # starting another run.
+      - name: Update the README results (default branch only)
+        if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+        run: |
+          scripts/in-docker.sh python -m urdf_linter.update_readme \
+            README.md "$REPORT_DIR/report.json" --junit build/junit.xml
+          git add README.md "$REPORT_DIR"
+          # Nothing changed: stop here without an empty commit
+          if git diff --cached --quiet; then
+            echo "README and reports are already up to date."
+            exit 0
+          fi
+          git commit -m "docs: update README results [skip ci]"
+          git push

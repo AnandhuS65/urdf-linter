@@ -1,0 +1,7 @@
+# Files that are not needed inside the Docker image
+.git
+.pytest_cache
+__pycache__
+*.egg-info
+build
+urdf_lint_reports

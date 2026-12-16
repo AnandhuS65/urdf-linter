@@ -48,6 +48,14 @@ def build_parser():
         "--report-dir", metavar="DIR",
         help="also write report.md, report.json and SVG pictures into DIR",
     )
+    # --image-url is a pattern for the picture links in report.md.
+    # {name} is replaced by the picture file name.  CI uses it to link
+    # pictures that are stored on a web address.
+    parser.add_argument(
+        "--image-url", metavar="PATTERN", default="{name}",
+        help="pattern for picture links in report.md, {name} = file name "
+             "(default: '{name}', a link relative to report.md)",
+    )
     # --version prints the version and stops
     parser.add_argument("--version", action="version", version=__version__)
     # Hand the parser back
@@ -63,7 +71,7 @@ def picture_name(path):
     return re.sub(r"[^A-Za-z0-9-]+", "_", path).strip("_") + ".svg"
 
 
-def write_report_dir(reports, directory, strict):
+def write_report_dir(reports, directory, strict, image_url="{name}"):
     """Write report.md, report.json and the SVG pictures into a folder."""
     # Import here: matplotlib is slow to load and only needed for pictures
     from urdf_linter.report_svg import write_reach_svg
@@ -77,8 +85,9 @@ def write_report_dir(reports, directory, strict):
         # Try to draw the picture of this robot
         name = picture_name(report.path)
         has_picture = write_reach_svg(report, os.path.join(directory, name))
-        # The picture is linked with a path relative to report.md
-        parts.append(format_markdown(report, strict, image=name if has_picture else None))
+        # Build the picture link from the pattern ({name} -> file name)
+        image = image_url.replace("{name}", name) if has_picture else None
+        parts.append(format_markdown(report, strict, image=image))
         parts.append("")
     # Write the Markdown file
     with open(os.path.join(directory, "report.md"), "w", encoding="utf-8") as handle:
@@ -119,7 +128,7 @@ def main(argv=None):
         print(f"urdf-lint: {len(reports) - len(failed)} of {len(reports)} file(s) passed")
     # Optionally write the report files and pictures
     if args.report_dir:
-        write_report_dir(reports, args.report_dir, args.strict)
+        write_report_dir(reports, args.report_dir, args.strict, args.image_url)
     # Exit code 1 tells git / CI that something is wrong
     return 1 if failed else 0
 
