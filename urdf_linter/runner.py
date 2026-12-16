@@ -6,6 +6,8 @@ from urdf_linter.loader import LoadError, NotARobot, load_robot
 from urdf_linter.results import ERROR, INFO, CheckResult, FileReport, Finding
 # The structure checks (tree, names)
 from urdf_linter.check_structure import run_structure_checks
+# The mass and inertia checks
+from urdf_linter.check_inertia import run_inertia_checks
 
 
 def lint_file(path):
@@ -30,5 +32,7 @@ def lint_file(path):
     report.robot_name = model.robot.name or ""
     # Run the structure checks first, all other checks need a valid tree
     report.checks.extend(run_structure_checks(model))
+    # Mass and inertia checks work link by link, they always run
+    report.checks.extend(run_inertia_checks(model))
     # Hand the finished report back
     return report
