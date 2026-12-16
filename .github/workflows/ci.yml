@@ -5,8 +5,9 @@
 # Docker image built from the Dockerfile, so CI and your laptop behave the same.
 #
 # What it does:
-#   1. builds the Docker image
-#   2. runs the unit tests
+#   1. builds the Docker image (with MuJoCo and Gazebo's converter inside)
+#   2. downloads real robots (Universal Robots, Fanuc, KUKA) and runs the unit
+#      tests, which load those robots into MuJoCo and Gazebo's converter
 #   3. proves that the linter still catches the intentionally broken robot
 #   4. fails the build when one of the good robots has an error
 #   5. on pull requests: posts the pass/fail table and reach pictures as a comment
@@ -97,6 +98,15 @@ jobs:
           echo "::error::The Docker image could not be built in three attempts"
           exit 1
 
+      # Download the real robot descriptions the tests use (pinned commits,
+      # see scripts/fetch_robots.py).  They are never stored in this
+      # repository.  When the download fails, the tests that need them are
+      # skipped and the run continues with a warning.
+      - name: Download the real robots
+        run: |
+          scripts/in-docker.sh python scripts/fetch_robots.py \
+            || echo "::warning::Real robots could not be downloaded, their tests are skipped"
+
       # Run pytest; --junitxml writes the result to a file for the README
       - name: Run the unit tests
         run: |
@@ -126,7 +136,7 @@ jobs:
           if [ "$CAN_COMMENT" = "true" ]; then
             IMAGE_URL="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${PICTURE_BRANCH}/pr-${PR_NUMBER}/${PR_SHA}/{name}?sanitize=true"
           fi
-          scripts/in-docker.sh urdf-lint $REPORT_ROBOTS \
+          scripts/in-docker.sh urdf-lint $REPORT_ROBOTS --target mujoco gazebo \
             --report-dir "$REPORT_DIR" --image-url "$IMAGE_URL" || true
           # Show the tables on the summary page of this run (without pictures)
           grep -v '^!\[' "$REPORT_DIR/report.md" >> "$GITHUB_STEP_SUMMARY"

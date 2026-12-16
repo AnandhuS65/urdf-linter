@@ -235,3 +235,13 @@ def test_fanuc_arrives_empty_in_gazebo():
 @needs_robots
 def test_iiwa7_uses_a_gazebo_classic_plugin():
     assert "old Gazebo Classic" in messages(gt.check_joints(load_robot(REAL_ROBOTS["iiwa7"])))
+
+
+@needs_gazebo
+def test_simulation_is_skipped_when_only_the_converter_is_installed(monkeypatch):
+    # Pretend "gz sim" is missing, as in the Docker image
+    monkeypatch.setattr(gt, "gazebo_has_simulator", lambda: False)
+    results, _ = run(load_robot(GOOD_ARM))
+    assert results["gazebo.convert"].status() == "PASS"
+    assert results["gazebo.sim"].status() == "SKIP"
+    assert "not installed" in results["gazebo.sim"].skip_reason

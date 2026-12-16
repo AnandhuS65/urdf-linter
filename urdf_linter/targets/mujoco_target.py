@@ -163,11 +163,14 @@ def check_mass(model, mj_model=None, extras=None):
     roots = set(model.root_links())
     # One row per body for the comparison table in the front end
     table = []
+    # Mass of the root body; MuJoCo always drops it for a fixed base
+    welded_mass = 0.0
     for main_link, members in bodies.items():
         # Mass the URDF gives to this body
         urdf_mass = body_mass(model, members)
         # --- the root body is welded to the world ---------------------------
         if main_link in roots:
+            welded_mass += urdf_mass
             if urdf_mass > 0.0:
                 result.findings.append(
                     Finding(INFO, main_link,
@@ -205,10 +208,15 @@ def check_mass(model, mj_model=None, extras=None):
     total_urdf = sum(link_mass(link) for link in model.links())
     if mj_model is not None:
         total_mujoco = float(mj_model.body_mass.sum())
-        # Tell the user when the two totals differ
-        severity = INFO if abs(total_urdf - total_mujoco) < MASS_TOLERANCE else WARN
+        # The welded base explains a difference of exactly its own mass; that
+        # is normal for a bolted-down arm.  Any other difference is a warning.
+        unexplained = abs((total_urdf - welded_mass) - total_mujoco) > MASS_TOLERANCE
+        note = ""
+        if welded_mass > 0.0 and not unexplained:
+            note = " (the difference is the welded base)"
         result.findings.append(
-            Finding(severity, "", f"total mass: {total_urdf:.2f} kg in the URDF, {total_mujoco:.2f} kg in MuJoCo")
+            Finding(WARN if unexplained else INFO, "",
+                    f"total mass: {total_urdf:.2f} kg in the URDF, {total_mujoco:.2f} kg in MuJoCo{note}")
         )
     # Keep the table for the front end
     if extras is not None:

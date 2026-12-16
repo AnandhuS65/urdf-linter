@@ -471,10 +471,26 @@ def world_for_simulation(model, sdf_text):
     )
 
 
+def gazebo_has_simulator():
+    """Return True when the simulator itself ("gz sim") is installed.
+
+    The converter ("gz sdf") can be installed without it, for example in
+    the Docker image of this project, where the simulator would add 1.5 GB.
+    """
+    # "gz --commands" prints one installed command per line
+    code, output, errors = run_gz(["--commands"])
+    return code == 0 and "sim" in (output + errors).split()
+
+
 def check_sim(model, sdf_text, folder, extras):
     """Run the model in Gazebo without a window for a short time."""
     # Result object for the report table
     result = CheckResult(*LIVE_CHECKS[2])
+    # Only the converter is installed: skip, this is not a problem of the robot
+    if not gazebo_has_simulator():
+        result.skipped = True
+        result.skip_reason = "the simulator 'gz sim' is not installed here (only the converter 'gz sdf')"
+        return result
     # Write the test world
     world_path = os.path.join(folder, "world.sdf")
     with open(world_path, "w", encoding="utf-8") as handle:
@@ -487,10 +503,10 @@ def check_sim(model, sdf_text, folder, extras):
         ["sim", "-s", "-r", "--iterations", str(LIVE_STEPS), world_path],
         cwd=folder, extra_env={"GZ_PARTITION": "urdf_lint_" + uuid.uuid4().hex},
     )
-    # "gz sim" is not installed (only the converter is): skip, do not fail
-    if code is None or "Invalid arguments" in errors or "not a valid" in errors.lower():
+    # The simulator did not start or did not finish in time: skip, do not fail
+    if code is None:
         result.skipped = True
-        result.skip_reason = (errors.strip().splitlines() or ["gz sim is not available"])[0]
+        result.skip_reason = errors.strip() or "gz sim could not be run"
         return result
     # Lines marked [Err] are real problems (for example a mesh that fails to load)
     problems = [line.strip() for line in (output + errors).splitlines() if "[Err]" in line or "Error" in line]

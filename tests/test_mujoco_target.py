@@ -58,7 +58,9 @@ def test_good_arm_loads_and_steps():
 def test_good_arm_base_mass_is_reported_as_lost():
     # The 5 kg base is welded to the world: 9.5 kg in the URDF, 4.5 in MuJoCo
     results, extras = run(load_robot(GOOD_ARM))
-    assert "9.50 kg in the URDF, 4.50 kg in MuJoCo" in messages(results["mujoco.mass"])
+    assert "9.50 kg in the URDF, 4.50 kg in MuJoCo (the difference is the welded base)" in messages(results["mujoco.mass"])
+    # A welded base is normal for a bolted-down arm: information, not a warning
+    assert results["mujoco.mass"].status() == "PASS"
     rows = {row["body"]: row for row in extras["mujoco"]["mass_table"]}
     assert rows["base_link"]["note"] == "welded to world"
     assert rows["link1"]["mujoco"] == pytest.approx(2.0)
