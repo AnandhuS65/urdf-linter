@@ -27,7 +27,7 @@ def test_load_plain_urdf():
 def test_load_xacro_expands_macros():
     # The xacro file creates two links through a macro
     model = loader.load_robot(XACRO_ARM)
-    assert model.link_names() == ["base_link", "arm_link"]
+    assert model.link_names() == ["base_link", "arm_link", "tool0"]
     # The macro calculated the mass from a property
     assert model.get_link("arm_link").inertial.mass == 1.0
 

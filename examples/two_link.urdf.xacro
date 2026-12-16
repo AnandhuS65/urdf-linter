@@ -45,4 +45,12 @@
     <limit lower="-1.5" upper="1.5" effort="20" velocity="1.5"/>
   </joint>
 
+  <!-- Tool frame at the end of the arm (an empty link that marks the tip) -->
+  <link name="tool0"/>
+  <joint name="tool_joint" type="fixed">
+    <parent link="arm_link"/>
+    <child link="tool0"/>
+    <origin xyz="0 0 ${arm_length}" rpy="0 0 0"/>
+  </joint>
+
 </robot>
