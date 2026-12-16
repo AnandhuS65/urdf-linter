@@ -60,8 +60,10 @@ DEFAULT_DENSITY = 1000.0
 LIVE_STEPS = 1000
 # Masses that differ by less than this (kg) count as equal
 MASS_TOLERANCE = 1e-3
-# mj_saveLastXML uses hidden global state, so only one thread may use it
-SAVE_LOCK = threading.Lock()
+# mj_saveLastXML saves "the model that was loaded last" (hidden global state).
+# The web server works with several threads, so loading and saving are
+# protected by one lock.  RLock: the same thread may take it twice.
+SAVE_LOCK = threading.RLock()
 
 # (check id, title) of the live checks, used when they must be skipped
 LIVE_CHECKS = [
@@ -288,7 +290,8 @@ def load_in_mujoco(model):
     urdf_text = urdf_with_absolute_mesh_paths(model)
     try:
         # MuJoCo detects by itself that the text is a URDF
-        return mujoco.MjModel.from_xml_string(urdf_text), ""
+        with SAVE_LOCK:
+            return mujoco.MjModel.from_xml_string(urdf_text), ""
     except Exception as error:
         # Keep MuJoCo's own words, they name the element that is wrong
         return None, " ".join(str(error).split())

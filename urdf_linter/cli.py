@@ -33,7 +33,11 @@ def build_parser():
         description="Sanity linter for URDF / Xacro robot description files.",
     )
     # One or more files or folders to check
-    parser.add_argument("paths", nargs="+", help=".urdf / .xacro files or folders")
+    # Without any path the dashboard opens in the browser
+    parser.add_argument(
+        "paths", nargs="*",
+        help=".urdf / .xacro files or folders (none: open the dashboard in the browser)",
+    )
     # --strict turns warnings into failures
     parser.add_argument(
         "--strict", action="store_true", help="treat warnings as errors"
@@ -61,6 +65,17 @@ def build_parser():
         "--image-url", metavar="PATTERN", default="{name}",
         help="pattern for picture links in report.md, {name} = file name "
              "(default: '{name}', a link relative to report.md)",
+    )
+    # --export-dir writes the converted simulator files
+    parser.add_argument(
+        "--export-dir", metavar="DIR",
+        help="with --target: write <robot>_mujoco.zip / <robot>_gazebo.zip into DIR "
+             "(made by the simulator's own converter, values unchanged)",
+    )
+    # Options of the dashboard
+    parser.add_argument("--port", type=int, default=8765, help="port of the dashboard (default: 8765)")
+    parser.add_argument(
+        "--no-browser", action="store_true", help="start the dashboard without opening the browser"
     )
     # --version prints the version and stops
     parser.add_argument("--version", action="version", version=__version__)
@@ -103,10 +118,35 @@ def write_report_dir(reports, directory, strict, image_url="{name}"):
         handle.write(format_json(reports, strict) + "\n")
 
 
+def write_exports(reports, targets, directory):
+    """Write one zip per robot and simulator into the directory."""
+    # Imported here, the normal check does not need it
+    from urdf_linter.targets.export import ExportError, export_target
+
+    # Create the folder when it does not exist yet
+    os.makedirs(directory, exist_ok=True)
+    for report in reports:
+        # File name without folder and without .urdf / .xacro
+        name = picture_name(report.path).rsplit(".", 1)[0]
+        for target in targets:
+            zip_path = os.path.join(directory, f"{name}_{target}.zip")
+            try:
+                export_target(report, target, zip_path)
+                # stderr keeps --format json output clean
+                print(f"urdf-lint: wrote {zip_path}", file=sys.stderr)
+            except ExportError as error:
+                print(f"urdf-lint: no {target} export for {report.path}: {error}", file=sys.stderr)
+
+
 def main(argv=None):
     """Run the linter.  Returns the exit code for the shell."""
     # Read the command line (argv=None means "use the real command line")
     args = build_parser().parse_args(argv)
+    # No files given: start the dashboard instead of the command line check
+    if not args.paths:
+        from urdf_linter.webapp.server import serve
+
+        return serve(port=args.port, open_browser=not args.no_browser)
     # Find all robot files in the given paths
     files = find_robot_files(args.paths)
     # Nothing to do is not an error (important for pre-commit hooks)
@@ -135,6 +175,9 @@ def main(argv=None):
     # Optionally write the report files and pictures
     if args.report_dir:
         write_report_dir(reports, args.report_dir, args.strict, args.image_url)
+    # Optionally write the converted simulator files
+    if args.export_dir:
+        write_exports(reports, args.target, args.export_dir)
     # Exit code 1 tells git / CI that something is wrong
     return 1 if failed else 0
 

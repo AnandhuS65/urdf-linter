@@ -538,6 +538,8 @@ def run_gazebo_checks(model, extras, tree_is_valid=True):
             return results + skipped_live_checks("the conversion produced no SDF", start=1)
         valid = check_valid(sdf_text, folder)
         results.append(valid)
+        # Remember the verdict for the front end
+        extras["gazebo"]["valid"] = valid.status() != "FAIL"
         # An empty or invalid model cannot be simulated
         if not extras["gazebo"]["links"] or valid.status() == "FAIL":
             return results + skipped_live_checks("the converted model is empty or invalid", start=2)
@@ -571,6 +573,10 @@ def export_sdf(model, zip_path, notes=""):
         sdf_model = ET.fromstring(sdf_text.encode("utf-8")).find("model")
         if sdf_model is None or not sdf_model.findall("link"):
             raise TargetError("the converted model has no links (every link is missing its mass)")
+        # Refuse to export a file Gazebo's own validator rejects
+        valid = check_valid(sdf_text, folder)
+        if valid.status() == "FAIL":
+            raise TargetError("Gazebo's validator rejects the converted model: " + valid.findings[0].message)
     # Pack the two files into the zip
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("model.sdf", sdf_text)

@@ -158,6 +158,9 @@ def test_broken_arm_shows_gazebos_own_messages():
     assert "link1 has invalid inertia" in text
     assert results["gazebo.valid"].status() == "FAIL"
     assert results["gazebo.sim"].status() == "SKIP"
+    # A model the validator rejects is not exported
+    with pytest.raises(gt.TargetError, match="validator rejects"):
+        gt.export_sdf(load_robot(BROKEN_ARM), "/tmp/never_written.zip")
 
 
 @needs_gazebo

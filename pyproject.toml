@@ -28,6 +28,9 @@ dependencies = [
 [project.optional-dependencies]
 # Extra tools only needed by developers: pip install -e ".[dev]"
 dev = ["pytest"]
+# MuJoCo for the live test and the MJCF export: pip install -e ".[sim]"
+# (Gazebo is not a Python package, it is installed with ROS)
+sim = ["mujoco"]
 
 [project.scripts]
 # Creates the terminal command "urdf-lint" that calls main() in cli.py
@@ -41,7 +44,12 @@ packages = [
     "urdf_linter.checks",
     "urdf_linter.targets",
     "urdf_linter.reports",
+    "urdf_linter.webapp",
 ]
+
+[tool.setuptools.package-data]
+# The page files of the dashboard are data, not Python code
+"urdf_linter.webapp" = ["static/*", "static/vendor/*"]
 
 [tool.pytest.ini_options]
 # Let the tests "import urdf_linter" without installing the package first

@@ -92,3 +92,32 @@ def link_mass(link):
 def body_mass(model, link_names):
     """Return the summed mass of several links."""
     return sum(link_mass(model.get_link(name)) for name in link_names)
+
+
+def conversion_notes(report, target):
+    """Write the text file that goes into an export.
+
+    It lists everything the checks of one simulator ("mujoco" or "gazebo")
+    said, so the person who receives the converted file knows what changed.
+    """
+    lines = [
+        f"Conversion notes for {report.robot_name or 'robot'} -> {target}",
+        f"Source file: {report.path}",
+        "",
+        "The model file in this archive was written by the simulator's own",
+        "converter.  urdf-lint did not change any value.  The list below says",
+        "what the converter did and what you should look at.",
+        "",
+    ]
+    for check in report.checks:
+        # Only the checks of this simulator
+        if not check.check_id.startswith(target + "."):
+            continue
+        lines.append(f"[{check.status()}] {check.title}")
+        if check.skipped:
+            lines.append(f"    skipped: {check.skip_reason}")
+        for finding in check.findings:
+            subject = f"{finding.subject}: " if finding.subject else ""
+            lines.append(f"    {finding.severity:5s} {subject}{finding.message}")
+        lines.append("")
+    return "\n".join(lines)
