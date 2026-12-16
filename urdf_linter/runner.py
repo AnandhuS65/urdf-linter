@@ -42,7 +42,7 @@ def lint_file(path):
     # True when the robot is one proper tree
     tree_is_valid = all(check.status() != "FAIL" for check in structure_checks)
     # Mass and inertia checks work link by link, they always run
-    report.checks.extend(run_inertia_checks(model))
+    report.checks.extend(run_inertia_checks(model, report.extras))
     # Joint axes and limits
     report.checks.extend(run_joint_checks(model))
     # Collision shapes and mesh files

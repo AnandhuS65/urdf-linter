@@ -183,6 +183,7 @@ def check_reach(model, kinematics, extras):
         "tip": tip,
         "points": points,
         "segments": segments,
+        "tip_home": home_poses[tip][:3, 3].tolist(),
         "max_reach": float(distances.max()),
         "bounds_min": lowest.tolist(),
         "bounds_max": highest.tolist(),

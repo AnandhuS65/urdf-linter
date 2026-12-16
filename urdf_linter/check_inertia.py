@@ -164,7 +164,7 @@ def check_inertia_plausible(model):
     return result
 
 
-def check_mass_ratio(model):
+def check_mass_ratio(model, extras=None):
     """Links connected by a joint should not have wildly different masses."""
     # Result object for the report table
     result = CheckResult("inertia.mass_ratio", "Realistic mass ratios between links")
@@ -174,6 +174,9 @@ def check_mass_ratio(model):
     for link in model.links():
         if link.inertial is not None and link.inertial.mass and link.inertial.mass > 0.0:
             total_mass += link.inertial.mass
+    # Keep the number for the reports (extras is optional)
+    if extras is not None:
+        extras["total_mass"] = total_mass
     # Tell the user the total mass (a quick plausibility hint)
     result.findings.append(Finding(INFO, "", f"total robot mass: {total_mass:.3f} kg"))
     # Look at every joint
@@ -206,11 +209,11 @@ def check_mass_ratio(model):
     return result
 
 
-def run_inertia_checks(model):
+def run_inertia_checks(model, extras=None):
     """Run all inertia checks and return a list of CheckResult objects."""
     return [
         check_mass(model),
         check_positive_definite(model),
         check_inertia_plausible(model),
-        check_mass_ratio(model),
+        check_mass_ratio(model, extras),
     ]
