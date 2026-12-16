@@ -183,7 +183,7 @@ jobs:
       - name: Update the README results (default branch only)
         if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
         run: |
-          scripts/in-docker.sh python -m urdf_linter.update_readme \
+          scripts/in-docker.sh python -m urdf_linter.reports.readme \
             README.md "$REPORT_DIR/report.json" --junit build/junit.xml
           git add README.md "$REPORT_DIR"
           # Nothing changed: stop here without an empty commit

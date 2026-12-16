@@ -1,19 +1,19 @@
 """Runs all checks on one file and collects the results in a FileReport."""
 
 # Loading functions and their error types
-from urdf_linter.loader import LoadError, NotARobot, load_robot
+from urdf_linter.core.loader import LoadError, NotARobot, load_robot
 # Result classes and severity constants
-from urdf_linter.results import ERROR, INFO, CheckResult, FileReport, Finding
+from urdf_linter.core.results import ERROR, INFO, CheckResult, FileReport, Finding
 # The structure checks (tree, names)
-from urdf_linter.check_structure import run_structure_checks
+from urdf_linter.checks.structure import run_structure_checks
 # The mass and inertia checks
-from urdf_linter.check_inertia import run_inertia_checks
+from urdf_linter.checks.inertia import run_inertia_checks
 # The joint axis and joint limit checks
-from urdf_linter.check_joints import run_joint_checks
+from urdf_linter.checks.joints import run_joint_checks
 # The collision shape and mesh file checks
-from urdf_linter.check_geometry import run_geometry_checks
+from urdf_linter.checks.geometry import run_geometry_checks
 # The kinematic checks (self-collision, reach, IK)
-from urdf_linter.check_kinematics import run_kinematic_checks, skipped_kinematic_checks
+from urdf_linter.checks.kinematics import run_kinematic_checks, skipped_kinematic_checks
 
 
 def lint_file(path):

@@ -34,8 +34,14 @@ dev = ["pytest"]
 urdf-lint = "urdf_linter.cli:main"
 
 [tool.setuptools]
-# The only Python package in this repository
-packages = ["urdf_linter"]
+# The Python package of this repository and its sub-packages
+packages = [
+    "urdf_linter",
+    "urdf_linter.core",
+    "urdf_linter.checks",
+    "urdf_linter.targets",
+    "urdf_linter.reports",
+]
 
 [tool.pytest.ini_options]
 # Let the tests "import urdf_linter" without installing the package first

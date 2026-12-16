@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 import yourdfpy
 
 # Our own wrapper class around the parsed robot
-from urdf_linter.model import RobotModel
+from urdf_linter.core.model import RobotModel
 
 # How many folders above the URDF a relative mesh path is also searched in
 RELATIVE_SEARCH_LEVELS = 2

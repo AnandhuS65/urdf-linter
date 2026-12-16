@@ -13,11 +13,11 @@ import numpy as np
 import trimesh
 
 # Helper that returns the collision meshes of a link
-from urdf_linter.geometry import link_meshes
+from urdf_linter.core.geometry import link_meshes
 # Our own kinematics code
-from urdf_linter.kinematics import MOVABLE_TYPES, Kinematics
+from urdf_linter.core.kinematics import MOVABLE_TYPES, Kinematics
 # Severity constants and result classes
-from urdf_linter.results import ERROR, INFO, WARN, CheckResult, Finding
+from urdf_linter.core.results import ERROR, INFO, WARN, CheckResult, Finding
 
 # Overlaps smaller than this volume (m^3) are ignored: 1e-7 m^3 = 0.1 cm^3
 MIN_OVERLAP_VOLUME = 1e-7

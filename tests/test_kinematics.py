@@ -9,9 +9,9 @@ import numpy as np
 # Shared test helpers
 from helpers import BROKEN_ARM, GOOD_ARM, XACRO_ARM, messages, model_from
 # The functions under test
-from urdf_linter import check_kinematics as ck
-from urdf_linter.kinematics import Kinematics, rotation_about_axis
-from urdf_linter.loader import load_robot
+from urdf_linter.checks import kinematics as ck
+from urdf_linter.core.kinematics import Kinematics, rotation_about_axis
+from urdf_linter.core.loader import load_robot
 from urdf_linter.runner import lint_file
 
 # A box link used to build small test robots

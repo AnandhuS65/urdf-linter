@@ -3,8 +3,8 @@
 # Shared test helpers
 from helpers import BROKEN_ARM, GOOD_ARM, XACRO_ARM, messages, model_from
 # The functions under test
-from urdf_linter import check_inertia as ci
-from urdf_linter.loader import load_robot
+from urdf_linter.checks import inertia as ci
+from urdf_linter.core.loader import load_robot
 
 
 def link_xml(mass="1.0", inertia='ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"',

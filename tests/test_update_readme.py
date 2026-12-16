@@ -6,7 +6,7 @@ import pytest
 # Shared test helpers
 from helpers import BROKEN_ARM, GOOD_ARM
 # The functions under test
-from urdf_linter import update_readme as ur
+from urdf_linter.reports import readme as ur
 from urdf_linter.cli import main, picture_name
 
 # A small README with the two markers and text around them

@@ -6,8 +6,8 @@ import pytest
 # Shared test helpers
 from helpers import BROKEN_ARM, GOOD_ARM, XACRO_ARM, messages, model_from
 # The functions under test
-from urdf_linter import loader
-from urdf_linter.check_structure import check_names, check_tree
+from urdf_linter.core import loader
+from urdf_linter.checks.structure import check_names, check_tree
 from urdf_linter.cli import main
 from urdf_linter.runner import lint_file
 

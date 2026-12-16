@@ -11,9 +11,9 @@ import math
 import numpy as np
 
 # Helper that returns the corner points of the shape of a link
-from urdf_linter.geometry import link_points
+from urdf_linter.core.geometry import link_points
 # Severity constants and result classes
-from urdf_linter.results import ERROR, INFO, WARN, CheckResult, Finding
+from urdf_linter.core.results import ERROR, INFO, WARN, CheckResult, Finding
 
 # Two neighbouring links should not differ in mass by more than this factor
 MAX_MASS_RATIO = 100.0

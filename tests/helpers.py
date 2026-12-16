@@ -4,7 +4,7 @@
 import os
 
 # Loader function that parses URDF text
-from urdf_linter.loader import load_robot_from_text
+from urdf_linter.core.loader import load_robot_from_text
 
 # Folder that holds the example robots (one level above the tests folder)
 EXAMPLES = os.path.join(os.path.dirname(__file__), "..", "examples")

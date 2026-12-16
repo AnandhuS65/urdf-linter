@@ -2,7 +2,7 @@
 
 The CI workflow runs this after every push to the main branch:
 
-    python -m urdf_linter.update_readme README.md docs/reports/report.json \
+    python -m urdf_linter.reports.readme README.md docs/reports/report.json \
         --junit build/junit.xml
 
 Only the text between the two marker comments is replaced, the rest of the
@@ -21,7 +21,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 # Same icons as in the Markdown report
-from urdf_linter.report_markdown import STATUS_ICONS
+from urdf_linter.reports.markdown import STATUS_ICONS
 
 # The two marker comments in README.md (invisible when the README is shown)
 START_MARKER = "<!-- METRICS:START -->"
@@ -133,6 +133,6 @@ def main(argv=None):
     return 0
 
 
-# Run main() when started with "python -m urdf_linter.update_readme"
+# Run main() when started with "python -m urdf_linter.reports.readme"
 if __name__ == "__main__":
     sys.exit(main())

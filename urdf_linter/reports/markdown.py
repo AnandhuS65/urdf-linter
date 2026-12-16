@@ -4,7 +4,7 @@
 import json
 
 # Severity constants
-from urdf_linter.results import ERROR, WARN
+from urdf_linter.core.results import ERROR, WARN
 
 # Icon shown next to every status word (the word itself is always printed
 # too, so the meaning never depends on the icon or its colour alone)

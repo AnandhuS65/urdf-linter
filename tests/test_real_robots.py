@@ -11,7 +11,7 @@ import pytest
 # Shared test helpers
 from helpers import REAL_ROBOTS, real_robots_available
 # Severity constants and the function under test
-from urdf_linter.results import ERROR, WARN
+from urdf_linter.core.results import ERROR, WARN
 from urdf_linter.runner import lint_file
 
 # Mark every test in this file and skip them all when the files are missing

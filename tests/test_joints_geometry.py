@@ -6,9 +6,9 @@ import trimesh
 # Shared test helpers
 from helpers import BROKEN_ARM, GOOD_ARM, XACRO_ARM, messages, model_from
 # The functions under test
-from urdf_linter import check_geometry as cg
-from urdf_linter import check_joints as cj
-from urdf_linter.loader import load_robot
+from urdf_linter.checks import geometry as cg
+from urdf_linter.checks import joints as cj
+from urdf_linter.core.loader import load_robot
 
 
 def joint_xml(axis="0 0 1", limit='<limit lower="-1" upper="1" effort="5" velocity="1"/>',

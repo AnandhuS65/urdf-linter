@@ -16,11 +16,11 @@ import sys
 # Version number of the linter
 from urdf_linter import __version__
 # Function that finds robot files in folders
-from urdf_linter.loader import find_robot_files
+from urdf_linter.core.loader import find_robot_files
 # Markdown and JSON report writers
-from urdf_linter.report_markdown import format_json, format_markdown, format_summary_table
+from urdf_linter.reports.markdown import format_json, format_markdown, format_summary_table
 # Plain text report writer
-from urdf_linter.report_text import format_text
+from urdf_linter.reports.text import format_text
 # The function that runs all checks on one file
 from urdf_linter.runner import lint_file
 
@@ -74,7 +74,7 @@ def picture_name(path):
 def write_report_dir(reports, directory, strict, image_url="{name}"):
     """Write report.md, report.json and the SVG pictures into a folder."""
     # Import here: matplotlib is slow to load and only needed for pictures
-    from urdf_linter.report_svg import write_reach_svg
+    from urdf_linter.reports.svg import write_reach_svg
 
     # Create the folder when it does not exist yet
     os.makedirs(directory, exist_ok=True)

@@ -6,9 +6,9 @@ import json
 # Shared test helpers
 from helpers import BROKEN_ARM, GOOD_ARM
 # The functions under test
-from urdf_linter import report_markdown as rm
+from urdf_linter.reports import markdown as rm
 from urdf_linter.cli import main, picture_name
-from urdf_linter.report_svg import write_reach_svg
+from urdf_linter.reports.svg import write_reach_svg
 from urdf_linter.runner import lint_file
 
 

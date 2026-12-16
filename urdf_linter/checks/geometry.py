@@ -9,11 +9,11 @@ meshes with holes (not "watertight").
 import os
 
 # The shape-to-mesh converter and its error type
-from urdf_linter.geometry import GeometryError, geometry_to_mesh
+from urdf_linter.core.geometry import GeometryError, geometry_to_mesh
 # Function that turns "package://..." into a real file path
-from urdf_linter.loader import is_plain_relative, resolve_mesh_path
+from urdf_linter.core.loader import is_plain_relative, resolve_mesh_path
 # Severity constants and result classes
-from urdf_linter.results import ERROR, WARN, CheckResult, Finding
+from urdf_linter.core.results import ERROR, WARN, CheckResult, Finding
 
 # Collision meshes with more triangles than this slow down collision checking
 MAX_COLLISION_FACES = 20000
