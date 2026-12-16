@@ -223,3 +223,14 @@ def test_kinematics_skipped_for_broken_tree(tmp_path):
     statuses = {check.check_id: check.status() for check in report.checks}
     assert statuses["structure.tree"] == "FAIL"
     assert statuses["kinematics.self_collision"] == "SKIP"
+
+
+def test_tool0_is_preferred_among_equal_tips():
+    # Two end frames after the same joint: "tool0" wins over "other"
+    model = model_from(
+        '<link name="a"/><link name="b"/><link name="other"/><link name="tool0"/>'
+        '<joint name="j" type="continuous"><parent link="a"/><child link="b"/><axis xyz="0 0 1"/></joint>'
+        '<joint name="f1" type="fixed"><parent link="b"/><child link="other"/></joint>'
+        '<joint name="f2" type="fixed"><parent link="b"/><child link="tool0"/></joint>'
+    )
+    assert Kinematics(model).main_tip() == "tool0"

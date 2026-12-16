@@ -42,3 +42,5 @@ packages = ["urdf_linter"]
 pythonpath = ["."]
 # Folder that holds the tests
 testpaths = ["tests"]
+# Tests marked "robots" need the files from scripts/fetch_robots.py
+markers = ["robots: needs the real robot files in third_party/"]

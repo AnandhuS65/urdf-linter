@@ -11,7 +11,7 @@ import os
 # The shape-to-mesh converter and its error type
 from urdf_linter.geometry import GeometryError, geometry_to_mesh
 # Function that turns "package://..." into a real file path
-from urdf_linter.loader import resolve_mesh_path
+from urdf_linter.loader import is_plain_relative, resolve_mesh_path
 # Severity constants and result classes
 from urdf_linter.results import ERROR, WARN, CheckResult, Finding
 
@@ -99,6 +99,15 @@ def check_meshes(model):
                         Finding(ERROR, link.name, f"{kind} mesh file is missing: {filename}")
                     )
                     continue
+                # A relative path that only works from a folder above the URDF
+                if is_plain_relative(filename) and os.path.abspath(path) != os.path.abspath(
+                        os.path.join(model.base_dir, filename)):
+                    result.findings.append(
+                        Finding(WARN, link.name,
+                                f"{kind} mesh '{filename}' was not found next to the URDF, only in "
+                                f"'{os.path.dirname(os.path.abspath(path))}'; simulators resolve "
+                                "relative paths differently, prefer package:// paths")
+                    )
                 # Try to read the file
                 try:
                     mesh = geometry_to_mesh(geometry, model.base_dir)

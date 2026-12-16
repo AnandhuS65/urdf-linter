@@ -32,6 +32,24 @@ def principal_moments(inertia):
     return np.linalg.eigvalsh(inertia)
 
 
+def is_empty_frame_inertial(model, link):
+    """True for a frame link whose <inertial> is all zeros and that cannot move.
+
+    Example: an end-effector frame with <mass value="0"/> on a fixed joint.
+    That is sloppy but harmless, because the link is welded to its parent.
+    """
+    inertial = link.inertial
+    # No inertial at all, or no mass / inertia numbers
+    if inertial is None or inertial.mass is None or inertial.inertia is None:
+        return False
+    # Everything must be exactly zero
+    if inertial.mass != 0.0 or np.any(inertial.inertia != 0.0):
+        return False
+    # The link must be the root or hang on a fixed joint
+    joint = model.parent_joint(link.name)
+    return joint is None or joint.type == "fixed"
+
+
 def check_mass(model):
     """Every link with an <inertial> needs a mass bigger than zero."""
     # Result object for the report table
@@ -50,6 +68,14 @@ def check_mass(model):
                             "(physics engines ignore or reject massless moving links)")
                 )
             # Nothing else to check for this link
+            continue
+        # --- all-zero <inertial> on a welded frame: harmless, only warn --------
+        if is_empty_frame_inertial(model, link):
+            result.findings.append(
+                Finding(WARN, link.name,
+                        "<inertial> is all zeros on a fixed frame link; it has no effect, "
+                        "remove the <inertial> tag")
+            )
             continue
         # --- link with <inertial> ----------------------------------------------
         mass = link.inertial.mass
@@ -75,6 +101,9 @@ def check_positive_definite(model):
     # Look at every link that has an <inertial>
     for link in model.links():
         if link.inertial is None:
+            continue
+        # All-zero frame links are reported once, by the mass check
+        if is_empty_frame_inertial(model, link):
             continue
         # The 3x3 inertia matrix
         inertia = link.inertial.inertia

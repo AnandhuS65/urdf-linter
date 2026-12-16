@@ -20,6 +20,9 @@ import yourdfpy
 # Our own wrapper class around the parsed robot
 from urdf_linter.model import RobotModel
 
+# How many folders above the URDF a relative mesh path is also searched in
+RELATIVE_SEARCH_LEVELS = 2
+
 # File endings the linter cares about
 ROBOT_EXTENSIONS = (".urdf", ".xacro")
 
@@ -207,4 +210,26 @@ def resolve_mesh_path(filename, base_dir):
     if os.path.isabs(filename):
         return filename
     # Style 4: a path relative to the URDF file
-    return os.path.join(base_dir, filename)
+    direct = os.path.join(base_dir, filename)
+    if os.path.isfile(direct):
+        return direct
+    # Not found there.  Some robots write the path relative to the package
+    # folder instead (one or two folders above the URDF), so try those too.
+    folder = base_dir
+    for _ in range(RELATIVE_SEARCH_LEVELS):
+        # Go one folder up
+        folder = os.path.dirname(folder)
+        candidate = os.path.join(folder, filename)
+        if os.path.isfile(candidate):
+            return candidate
+    # Nowhere to be found: return the direct path, the caller reports it
+    return direct
+
+
+def is_plain_relative(filename):
+    """True when a mesh filename is a relative path (no package://, file://, /)."""
+    return not (
+        filename.startswith("package://")
+        or filename.startswith("file://")
+        or os.path.isabs(filename)
+    )

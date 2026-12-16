@@ -195,3 +195,15 @@ def test_broken_arm_is_caught():
     assert cj.check_axes(model).status() == "WARN"
     assert cj.check_limits(model).status() == "FAIL"
     assert cg.check_collision_present(model).status() == "WARN"
+
+
+def test_mesh_found_in_parent_folder_warns(tmp_path):
+    # Layout:  robot/urdf/r.urdf  and  robot/meshes/b.stl
+    (tmp_path / "urdf").mkdir()
+    (tmp_path / "meshes").mkdir()
+    trimesh.creation.box(extents=[0.1, 0.1, 0.1]).export(tmp_path / "meshes" / "b.stl")
+    # The URDF says "meshes/b.stl", which is relative to the folder above it
+    model = model_from(mesh_link_xml("meshes/b.stl"), path=str(tmp_path / "urdf" / "r.urdf"))
+    result = cg.check_meshes(model)
+    assert result.status() == "WARN"
+    assert "not found next to the URDF" in messages(result)
