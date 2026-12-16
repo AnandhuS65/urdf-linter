@@ -44,7 +44,7 @@ def run(model):
 
 def test_root_not_called_world_is_a_free_body():
     # Gazebo does not bolt the robot down, MuJoCo does
-    result = gt.check_base(load_robot(GOOD_ARM))
+    result = gt.check_base(model_from(f'<link name="base_link">{INERTIAL}</link><link name="b">{INERTIAL}</link>' + joint("j", "base_link", "b")))
     assert result.status() == "WARN"
     assert "not bolted down" in messages(result)
 
@@ -126,8 +126,9 @@ def test_live_checks_skip_without_gazebo(monkeypatch):
     results, _ = run(load_robot(GOOD_ARM))
     assert results["gazebo.convert"].status() == "SKIP"
     assert "gz" in results["gazebo.convert"].skip_reason
-    # The static rules still ran
-    assert results["gazebo.base"].status() == "WARN"
+    # The static rules still ran (the good arm is bolted to "world")
+    assert results["gazebo.base"].status() == "PASS"
+    assert "bolts the robot down" in messages(results["gazebo.base"])
     # And an export is refused with the same reason
     with pytest.raises(gt.TargetError):
         gt.export_sdf(load_robot(GOOD_ARM), "/tmp/never_written.zip")
@@ -143,6 +144,8 @@ def test_good_arm_converts_validates_and_simulates():
     assert results["gazebo.convert"].status() == "PASS"
     assert results["gazebo.valid"].status() == "PASS"
     assert results["gazebo.sim"].status() in ("PASS", "SKIP")
+    # The good arm is clean in Gazebo: no warning at all
+    assert all(result.status() in ("PASS", "SKIP") for result in results.values())
     # tool0 hangs on a fixed joint and becomes a frame
     assert extras["gazebo"]["frames"] == ["tool0"]
     assert extras["gazebo"]["links"] == ["base_link", "link1", "link2", "link3"]

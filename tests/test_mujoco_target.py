@@ -51,8 +51,10 @@ def test_good_arm_loads_and_steps():
     assert results["mujoco.step"].status() == "PASS"
     assert extras["mujoco"]["loaded"] is True
     assert extras["mujoco"]["bodies"] == ["link1", "link2", "link3"]
-    # base_link (root) and tool0 (fixed frame) are merged away
-    assert extras["mujoco"]["merged_links"] == ["base_link", "tool0"]
+    # world and base_link (welded to the ground) and tool0 (fixed frame) are merged away
+    assert extras["mujoco"]["merged_links"] == ["world", "base_link", "tool0"]
+    # The good arm is clean in MuJoCo: no warning at all
+    assert all(result.status() == "PASS" for result in results.values())
 
 
 def test_good_arm_base_mass_is_reported_as_lost():
@@ -62,7 +64,8 @@ def test_good_arm_base_mass_is_reported_as_lost():
     # A welded base is normal for a bolted-down arm: information, not a warning
     assert results["mujoco.mass"].status() == "PASS"
     rows = {row["body"]: row for row in extras["mujoco"]["mass_table"]}
-    assert rows["base_link"]["note"] == "welded to world"
+    assert rows["world"]["note"] == "welded to world"
+    assert rows["world"]["links"] == ["world", "base_link"]
     assert rows["link1"]["mujoco"] == pytest.approx(2.0)
 
 

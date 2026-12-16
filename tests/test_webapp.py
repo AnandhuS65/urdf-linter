@@ -106,8 +106,8 @@ def test_scene_and_meshes(app):
     status, body = call(app, f"/api/result/{answer['id']}/scene")
     scene = json.loads(body)
     assert status == 200
-    assert [link["name"] for link in scene["links"]][0] == "base_link"
-    assert len(scene["joints"]) == 4
+    assert [link["name"] for link in scene["links"]][:2] == ["world", "base_link"]
+    assert len(scene["joints"]) == 5
     assert len(scene["joints"][0]["origin"]) == 16
     assert len(scene["reach_points"]) == 2000
     # Mesh block: two counts, then points (12 bytes each) and triangles (12 bytes each)

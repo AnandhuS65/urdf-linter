@@ -17,17 +17,17 @@ from urdf_linter.runner import lint_file
 # ---------------------------------------------------------------------------
 
 def test_load_plain_urdf():
-    # The good arm has 5 links and 4 joints
+    # The good arm has 6 links (with "world") and 5 joints
     model = loader.load_robot(GOOD_ARM)
     assert model.robot.name == "good_arm"
-    assert len(model.links()) == 5
-    assert len(model.joints()) == 4
+    assert len(model.links()) == 6
+    assert len(model.joints()) == 5
 
 
 def test_load_xacro_expands_macros():
     # The xacro file creates two links through a macro
     model = loader.load_robot(XACRO_ARM)
-    assert model.link_names() == ["base_link", "arm_link", "tool0"]
+    assert model.link_names() == ["world", "base_link", "arm_link", "tool0"]
     # The macro calculated the mass from a property
     assert model.get_link("arm_link").inertial.mass == 1.0
 

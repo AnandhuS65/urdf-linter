@@ -32,6 +32,15 @@
     </link>
   </xacro:macro>
 
+  <!-- The ground.  A root link called "world" plus a fixed joint bolts the
+       robot down in Gazebo.  MuJoCo fixes the root link anyway, so with these
+       four lines the arm behaves the same in both simulators. -->
+  <link name="world"/>
+  <joint name="world_joint" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+  </joint>
+
   <!-- Use the macro twice: once for the base, once for the arm -->
   <xacro:box_link name="base_link" x="0.2" y="0.2" z="0.1" mass="4.0"/>
   <xacro:box_link name="arm_link" x="${arm_width}" y="${arm_width}" z="${arm_length}" mass="${arm_mass}"/>

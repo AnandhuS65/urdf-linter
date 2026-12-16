@@ -3,8 +3,12 @@
     "path": "examples/broken_arm.urdf",
     "robot": "broken_arm",
     "status": "FAIL",
-    "errors": 3,
-    "warnings": 6,
+    "targets": {
+      "mujoco": "FAIL",
+      "gazebo": "FAIL"
+    },
+    "errors": 6,
+    "warnings": 10,
     "total_mass": 8.201,
     "reach": {
       "tip": "camera",
@@ -40,6 +44,18 @@
         "title": "Links and joints form one tree",
         "status": "PASS",
         "findings": []
+      },
+      {
+        "id": "scope.manipulator",
+        "title": "Robot type: fixed-base arm, 7 joints or fewer",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "3 moving joints in one chain"
+          }
+        ]
       },
       {
         "id": "inertia.mass",
@@ -181,6 +197,161 @@
             "message": "IK solved 20 of 20 reachable targets within 1 mm"
           }
         ]
+      },
+      {
+        "id": "mujoco.files",
+        "title": "MuJoCo: mesh files can be opened",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "mujoco.joints",
+        "title": "MuJoCo: joint limits and motors carry over",
+        "status": "WARN",
+        "findings": [
+          {
+            "severity": "WARN",
+            "subject": "joint3",
+            "message": "limits are inverted (2 > -2). MuJoCo silently removes the limit, the joint can turn forever (Gazebo swaps the two numbers instead)"
+          },
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "URDF velocity limits are ignored by MuJoCo (it has no joint speed limit)"
+          },
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "3 of 3 moving joints have no damping. Real gearboxes have a lot of it; add <dynamics damping=...> or expect an arm that swings freely"
+          },
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "a URDF has no MuJoCo actuators: after loading, the joints are passive. Add an <actuator> section to the exported file to drive them"
+          }
+        ]
+      },
+      {
+        "id": "mujoco.mass",
+        "title": "MuJoCo: masses match the URDF",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "base_link",
+            "message": "MuJoCo welds the root body to the world (fixed base); its mass of 5.00 kg does not exist in the simulation"
+          }
+        ]
+      },
+      {
+        "id": "mujoco.load",
+        "title": "MuJoCo: the robot loads (live test)",
+        "status": "FAIL",
+        "findings": [
+          {
+            "severity": "ERROR",
+            "subject": "",
+            "message": "MuJoCo refuses to load the robot: Error: error 'inertia must have positive eigenvalues' in fullinertia Element name 'link1', id 2"
+          }
+        ]
+      },
+      {
+        "id": "mujoco.contacts",
+        "title": "MuJoCo: no contacts at the start pose (live test)",
+        "status": "SKIP",
+        "findings": []
+      },
+      {
+        "id": "mujoco.step",
+        "title": "MuJoCo: simulation runs without numerical problems (live test)",
+        "status": "SKIP",
+        "findings": []
+      },
+      {
+        "id": "gazebo.base",
+        "title": "Gazebo: the base is fixed to the world",
+        "status": "WARN",
+        "findings": [
+          {
+            "severity": "WARN",
+            "subject": "base_link",
+            "message": "the root link is 'base_link', not 'world'. Gazebo then treats the arm as a free body that is not bolted down: it tips over as soon as it moves. MuJoCo fixes the very same file to the ground. Add <link name=\"world\"/> and a fixed joint from 'world' to 'base_link' to get the same behaviour in both"
+          }
+        ]
+      },
+      {
+        "id": "gazebo.links",
+        "title": "Gazebo: every moving link has mass",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "gazebo.files",
+        "title": "Gazebo: mesh files can be found",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "gazebo.joints",
+        "title": "Gazebo: joint limits and control carry over",
+        "status": "WARN",
+        "findings": [
+          {
+            "severity": "WARN",
+            "subject": "joint3",
+            "message": "limits are inverted (2 > -2). Gazebo swaps the two numbers and carries on (MuJoCo removes the limit instead)"
+          },
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "no <gazebo> plugin and no <ros2_control> tag: in Gazebo the joints are passive and no joint states are published. Add gz_ros2_control or a joint controller plugin"
+          }
+        ]
+      },
+      {
+        "id": "gazebo.convert",
+        "title": "Gazebo: conversion to SDF keeps every link (live test)",
+        "status": "FAIL",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "camera",
+            "message": "1 link(s) on fixed joints are merged into their parent and only remain as frames (their mass is added to the parent)"
+          },
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "total mass: 8.20 kg in the URDF, 8.20 kg in Gazebo"
+          },
+          {
+            "severity": "WARN",
+            "subject": "",
+            "message": "converter: Warning [parser_urdf.cc:3132] urdf2sdf: revolute joint [joint3] with limits: lowStop[2] > highStop[-2], switching the two."
+          },
+          {
+            "severity": "ERROR",
+            "subject": "",
+            "message": "converter: Error Code 19: Msg: A link named link1 has invalid inertia."
+          }
+        ]
+      },
+      {
+        "id": "gazebo.valid",
+        "title": "Gazebo: the converted SDF is valid (live test)",
+        "status": "FAIL",
+        "findings": [
+          {
+            "severity": "ERROR",
+            "subject": "",
+            "message": "validator: Error Code 19: Msg: A link named link1 has invalid inertia."
+          }
+        ]
+      },
+      {
+        "id": "gazebo.sim",
+        "title": "Gazebo: simulation runs (live test)",
+        "status": "SKIP",
+        "findings": []
       }
     ]
   },
@@ -188,6 +359,10 @@
     "path": "examples/good_arm.urdf",
     "robot": "good_arm",
     "status": "PASS",
+    "targets": {
+      "mujoco": "PASS",
+      "gazebo": "PASS"
+    },
     "errors": 0,
     "warnings": 0,
     "total_mass": 9.5,
@@ -225,6 +400,18 @@
         "title": "Links and joints form one tree",
         "status": "PASS",
         "findings": []
+      },
+      {
+        "id": "scope.manipulator",
+        "title": "Robot type: fixed-base arm, 7 joints or fewer",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "3 moving joints in one chain"
+          }
+        ]
       },
       {
         "id": "inertia.mass",
@@ -300,7 +487,7 @@
           {
             "severity": "INFO",
             "subject": "tool0",
-            "message": "max reach 1.100 m from 'base_link', x [-0.69, 0.70] y [-0.69, 0.69] z [0.11, 1.10] m (2000 samples, 3 joints in the chain)"
+            "message": "max reach 1.100 m from 'world', x [-0.69, 0.70] y [-0.69, 0.69] z [0.11, 1.10] m (2000 samples, 3 joints in the chain)"
           }
         ]
       },
@@ -315,15 +502,170 @@
             "message": "IK solved 20 of 20 reachable targets within 1 mm"
           }
         ]
+      },
+      {
+        "id": "mujoco.files",
+        "title": "MuJoCo: mesh files can be opened",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "mujoco.joints",
+        "title": "MuJoCo: joint limits and motors carry over",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "URDF velocity limits are ignored by MuJoCo (it has no joint speed limit)"
+          },
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "3 of 3 moving joints have no damping. Real gearboxes have a lot of it; add <dynamics damping=...> or expect an arm that swings freely"
+          },
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "a URDF has no MuJoCo actuators: after loading, the joints are passive. Add an <actuator> section to the exported file to drive them"
+          }
+        ]
+      },
+      {
+        "id": "mujoco.mass",
+        "title": "MuJoCo: masses match the URDF",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "world",
+            "message": "MuJoCo welds the root body to the world (fixed base); its mass of 5.00 kg does not exist in the simulation"
+          },
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "total mass: 9.50 kg in the URDF, 4.50 kg in MuJoCo (the difference is the welded base)"
+          }
+        ]
+      },
+      {
+        "id": "mujoco.load",
+        "title": "MuJoCo: the robot loads (live test)",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "loaded: 3 moving bodies, 3 joints, 4 collision shapes, 0 actuators"
+          },
+          {
+            "severity": "INFO",
+            "subject": "world, base_link, tool0",
+            "message": "3 of 6 URDF links are not separate bodies in MuJoCo: the root is welded to the world and links on fixed joints are merged into their parent. Frames such as tool0 are gone; add a <site> if you need them"
+          }
+        ]
+      },
+      {
+        "id": "mujoco.contacts",
+        "title": "MuJoCo: no contacts at the start pose (live test)",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "mujoco.step",
+        "title": "MuJoCo: simulation runs without numerical problems (live test)",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "1000 steps (2.0 s of simulated time) without numerical problems. The arm has no motors, so it swings under gravity; fastest joint: 0.0 rad/s"
+          }
+        ]
+      },
+      {
+        "id": "gazebo.base",
+        "title": "Gazebo: the base is fixed to the world",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "world",
+            "message": "the root link is called 'world': Gazebo bolts the robot down"
+          }
+        ]
+      },
+      {
+        "id": "gazebo.links",
+        "title": "Gazebo: every moving link has mass",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "gazebo.files",
+        "title": "Gazebo: mesh files can be found",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "gazebo.joints",
+        "title": "Gazebo: joint limits and control carry over",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "no <gazebo> plugin and no <ros2_control> tag: in Gazebo the joints are passive and no joint states are published. Add gz_ros2_control or a joint controller plugin"
+          }
+        ]
+      },
+      {
+        "id": "gazebo.convert",
+        "title": "Gazebo: conversion to SDF keeps every link (live test)",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "tool0",
+            "message": "1 link(s) on fixed joints are merged into their parent and only remain as frames (their mass is added to the parent)"
+          },
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "total mass: 9.50 kg in the URDF, 9.50 kg in Gazebo"
+          }
+        ]
+      },
+      {
+        "id": "gazebo.valid",
+        "title": "Gazebo: the converted SDF is valid (live test)",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "gazebo.sim",
+        "title": "Gazebo: simulation runs (live test)",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "1000 steps (1.0 s of simulated time) ran without errors"
+          }
+        ]
       }
     ]
   },
   {
     "path": "examples/two_link.urdf.xacro",
     "robot": "two_link",
-    "status": "PASS",
+    "status": "WARN",
+    "targets": {
+      "mujoco": "WARN",
+      "gazebo": "PASS"
+    },
     "errors": 0,
-    "warnings": 0,
+    "warnings": 1,
     "total_mass": 5.0,
     "reach": {
       "tip": "tool0",
@@ -359,6 +701,18 @@
         "title": "Links and joints form one tree",
         "status": "PASS",
         "findings": []
+      },
+      {
+        "id": "scope.manipulator",
+        "title": "Robot type: fixed-base arm, 7 joints or fewer",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "1 moving joints in one chain"
+          }
+        ]
       },
       {
         "id": "inertia.mass",
@@ -434,7 +788,7 @@
           {
             "severity": "INFO",
             "subject": "tool0",
-            "message": "max reach 0.600 m from 'base_link', x [-0.50, 0.50] y [0.00, 0.00] z [0.14, 0.60] m (2000 samples, 1 joints in the chain)"
+            "message": "max reach 0.600 m from 'world', x [-0.50, 0.50] y [0.00, 0.00] z [0.14, 0.60] m (2000 samples, 1 joints in the chain)"
           }
         ]
       },
@@ -447,6 +801,163 @@
             "severity": "INFO",
             "subject": "tool0",
             "message": "IK solved 20 of 20 reachable targets within 1 mm"
+          }
+        ]
+      },
+      {
+        "id": "mujoco.files",
+        "title": "MuJoCo: mesh files can be opened",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "mujoco.joints",
+        "title": "MuJoCo: joint limits and motors carry over",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "URDF velocity limits are ignored by MuJoCo (it has no joint speed limit)"
+          },
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "1 of 1 moving joints have no damping. Real gearboxes have a lot of it; add <dynamics damping=...> or expect an arm that swings freely"
+          },
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "a URDF has no MuJoCo actuators: after loading, the joints are passive. Add an <actuator> section to the exported file to drive them"
+          }
+        ]
+      },
+      {
+        "id": "mujoco.mass",
+        "title": "MuJoCo: masses match the URDF",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "world",
+            "message": "MuJoCo welds the root body to the world (fixed base); its mass of 4.00 kg does not exist in the simulation"
+          },
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "total mass: 5.00 kg in the URDF, 1.00 kg in MuJoCo (the difference is the welded base)"
+          }
+        ]
+      },
+      {
+        "id": "mujoco.load",
+        "title": "MuJoCo: the robot loads (live test)",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "loaded: 1 moving bodies, 1 joints, 2 collision shapes, 0 actuators"
+          },
+          {
+            "severity": "INFO",
+            "subject": "world, base_link, tool0",
+            "message": "3 of 4 URDF links are not separate bodies in MuJoCo: the root is welded to the world and links on fixed joints are merged into their parent. Frames such as tool0 are gone; add a <site> if you need them"
+          }
+        ]
+      },
+      {
+        "id": "mujoco.contacts",
+        "title": "MuJoCo: no contacts at the start pose (live test)",
+        "status": "WARN",
+        "findings": [
+          {
+            "severity": "WARN",
+            "subject": "arm_link <-> world",
+            "message": "the fixed base and 'arm_link' touch at the start pose (4 contact points). MuJoCo skips collisions between a parent and its child, but NOT when the parent is the world, and the base of a URDF becomes part of the world. The contact acts like a brake on the first joint. Add a contact <exclude> to the exported file or shrink the shapes"
+          }
+        ]
+      },
+      {
+        "id": "mujoco.step",
+        "title": "MuJoCo: simulation runs without numerical problems (live test)",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "1000 steps (2.0 s of simulated time) without numerical problems. The arm has no motors, so it swings under gravity; fastest joint: 0.0 rad/s"
+          }
+        ]
+      },
+      {
+        "id": "gazebo.base",
+        "title": "Gazebo: the base is fixed to the world",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "world",
+            "message": "the root link is called 'world': Gazebo bolts the robot down"
+          }
+        ]
+      },
+      {
+        "id": "gazebo.links",
+        "title": "Gazebo: every moving link has mass",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "gazebo.files",
+        "title": "Gazebo: mesh files can be found",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "gazebo.joints",
+        "title": "Gazebo: joint limits and control carry over",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "no <gazebo> plugin and no <ros2_control> tag: in Gazebo the joints are passive and no joint states are published. Add gz_ros2_control or a joint controller plugin"
+          }
+        ]
+      },
+      {
+        "id": "gazebo.convert",
+        "title": "Gazebo: conversion to SDF keeps every link (live test)",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "tool0",
+            "message": "1 link(s) on fixed joints are merged into their parent and only remain as frames (their mass is added to the parent)"
+          },
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "total mass: 5.00 kg in the URDF, 5.00 kg in Gazebo"
+          }
+        ]
+      },
+      {
+        "id": "gazebo.valid",
+        "title": "Gazebo: the converted SDF is valid (live test)",
+        "status": "PASS",
+        "findings": []
+      },
+      {
+        "id": "gazebo.sim",
+        "title": "Gazebo: simulation runs (live test)",
+        "status": "PASS",
+        "findings": [
+          {
+            "severity": "INFO",
+            "subject": "",
+            "message": "1000 steps (1.0 s of simulated time) ran without errors"
           }
         ]
       }
