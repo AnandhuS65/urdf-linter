@@ -611,11 +611,26 @@ on the run summary page and as an artifact.
 > in the general checks, which is my false-alarm test. CI also lints a
 > deliberately broken robot and fails if the linter accepts it.
 >
+> There is a fourth layer, a fault-injection benchmark: a script plants 30
+> known bugs, one at a time, into the clean UR5e file and counts how many
+> the linter reports. It finds 26. ROS's own `check_urdf` finds 4 of the
+> same 30, and never finishes on the file with a kinematic loop. The 4 I
+> miss are all "valid file, wrong numbers": an offset in millimetres, limits
+> in degrees, a link 20 % too short and a flipped axis. The first two I can
+> add a check for; the last two need the data sheet of the real robot.
+>
 > What I cannot claim: five robots from three vendors is a small sample, and
-> the tool is not tested on anything that is not a fixed-base arm.
+> the tool is not tested on anything that is not a fixed-base arm. I wrote
+> the 30 bugs myself, so the benchmark is a self-test, not an independent
+> study.
+
+*Code: `scripts/benchmark.py`, `tests/test_benchmark.py`.*
 
 ### Bonus: what would you improve next?
 
+- Close the two gaps the benchmark found: flag a reach that is far too big
+  for an arm (offset typed in millimetres) and joint limits of many full
+  turns (limits typed in degrees).
 - Check MuJoCo contacts and self-collision over sampled poses, not only at
   the start pose.
 - Compare joint damping, friction and armature between the two simulators
@@ -629,7 +644,9 @@ on the run summary page and as an artifact.
 
 ## 6. How practical is it? (honest scoreboard)
 
-These are my estimates from the measurements above, not a benchmark.
+These are my estimates from the measurements above. The one measured
+number is the fault-injection benchmark (26 of 30 planted bugs found on a
+UR5e, see Q9); the scores themselves are a judgement.
 
 | Use | Score | Why |
 |---|---|---|
