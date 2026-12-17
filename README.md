@@ -55,6 +55,45 @@ about 3 seconds with both simulators.
 
 Every row was measured, and every row has a test that asks the simulator.
 
+## Benchmark: 30 planted bugs
+
+How many mistakes does it really find? `scripts/benchmark.py` takes the clean
+UR5e file, plants **one known bug** in a copy, and runs the linter on it. A
+bug counts as caught when the linter reports a warning or an error that it
+does not report on the clean file. The same copies go to `check_urdf`, the
+checker that comes with ROS.
+
+| Bug group | Bugs | urdf-lint | check_urdf |
+|---|---|---|---|
+| Format (negative mass, inverted limits, duplicate names, loops) | 14 | 14 | 4 |
+| Physics (impossible inertia, wrong units, links overlapping) | 6 | 6 | 0 |
+| Files (missing mesh, millimetre mesh, no collision shape) | 4 | 4 | 0 |
+| Semantic (the file is valid, the numbers are not this robot) | 6 | 2 | 0 |
+| **Total** | 30 | 26 | 4 |
+
+The four it misses, all in the last group:
+
+- a link offset of `-425` instead of `-0.425` (millimetres typed as metres)
+- joint limits of ±180 (degrees typed as radians)
+- a link that is 20 % too short
+- a joint axis that turns the other way round
+
+The last two cannot be found without the data sheet of the real robot. The
+first two could be, and are on the list of things to add.
+
+Read the numbers for what they are: the bugs were written by the author of
+the tool, on one robot, one place each. It shows that the checks do what
+they claim, it is not an independent study. On the kinematic loop
+`check_urdf` does not finish at all; it is stopped after 10 seconds.
+
+```bash
+~/ros_venv/bin/python scripts/fetch_robots.py   # once, downloads the UR5e
+~/ros_venv/bin/python scripts/benchmark.py      # every bug with the message that caught it
+```
+
+A test (`tests/test_benchmark.py`) runs the benchmark in CI and fails when
+the result is no longer the one written here.
+
 ## Quick start
 
 ```bash
@@ -371,6 +410,8 @@ purpose, or simply not tested yet.
   folder with the mouse uses the same code but was not tested by hand.
 - In Docker and on GitHub the short Gazebo simulation run is skipped,
   because the image only contains Gazebo's converter.
+- A benchmark with 30 planted bugs (see "Benchmark" above) finds 26. The
+  bugs were chosen by the author, so this is a self-test.
 - The code is covered by automated tests, but it has had no independent
   code review.
 
@@ -418,7 +459,8 @@ urdf_linter/
     scene.py             robot -> data for the 3D viewer
     static/              index.html, style.css, app.js, viewer.js, three.js
 examples/              one good robot, one broken robot, one xacro robot
-scripts/               fetch_robots.py (real robots), in-docker.sh
+scripts/               fetch_robots.py (real robots), benchmark.py (planted bugs),
+                       in-docker.sh
 tests/                 pytest tests
 ```
 
